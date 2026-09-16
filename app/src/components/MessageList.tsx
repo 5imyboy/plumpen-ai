@@ -1,0 +1,83 @@
+import { useEffect, useRef } from 'react'
+import type { ChatStatus, Message as Msg } from '../lib/types'
+import { Message } from './Message'
+
+export function MessageList({
+  messages,
+  status,
+}: {
+  messages: Msg[]
+  status: ChatStatus
+}) {
+  const scrollRef = useRef<HTMLDivElement>(null)
+  // Autoscroll follows new tokens, but stops the moment the user scrolls up to
+  // read something. Re-arms when they return to the bottom.
+  const pinned = useRef(true)
+
+  useEffect(() => {
+    const el = scrollRef.current
+    if (!el) return
+    const onScroll = () => {
+      const gap = el.scrollHeight - el.scrollTop - el.clientHeight
+      pinned.current = gap < 80
+    }
+    el.addEventListener('scroll', onScroll, { passive: true })
+    return () => el.removeEventListener('scroll', onScroll)
+  }, [])
+
+  useEffect(() => {
+    const el = scrollRef.current
+    if (el && pinned.current) el.scrollTop = el.scrollHeight
+  })
+
+  // While connecting, the trailing assistant message is still empty. Suppress it
+  // so the "loading model" notice stands alone instead of sitting under a blank bubble.
+  const last = messages[messages.length - 1]
+  const visible =
+    status === 'connecting' &&
+    last?.role === 'assistant' &&
+    !last.content &&
+    !last.reasoning
+      ? messages.slice(0, -1)
+      : messages
+
+  const lastIndex = visible.length - 1
+
+  return (
+    <div className="messages" ref={scrollRef}>
+      <div className="messages-inner">
+        {visible.length === 0 && status === 'idle' && <Empty />}
+        {visible.map((m, i) => (
+          <Message
+            key={m.id}
+            message={m}
+            streaming={
+              i === lastIndex &&
+              m.role === 'assistant' &&
+              (status === 'streaming' || status === 'connecting')
+            }
+          />
+        ))}
+        {status === 'connecting' && <Connecting />}
+      </div>
+    </div>
+  )
+}
+
+function Connecting() {
+  return (
+    <div className="connecting">
+      <span className="spinner" />
+      Loading model&hellip; the first run downloads weights, so this can take a while.
+    </div>
+  )
+}
+
+function Empty() {
+  return (
+    <div className="empty">
+      <h1>Plumpen</h1>
+      <p>A local chat UI for llama-server. Nothing leaves this machine.</p>
+    </div>
+  )
+}

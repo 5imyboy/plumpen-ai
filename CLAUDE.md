@@ -1,0 +1,103 @@
+# Working in this repo
+
+Plumpen is a UI wrapper around llama.cpp's `llama-server`. See
+[design-plan.md](design-plan.md) for the roadmap and [README.md](README.md) for
+how to run it.
+
+## Architecture in one line
+
+`llama-server` (Homebrew, unmodified) serves HTTP on :8080; `app/` is a plain
+Vite + React SPA that talks to it. Two processes, no backend of our own.
+
+**llama.cpp is not forked.** Everything item 1 needs is already exposed over
+HTTP, so this is a pure client. A fork becomes necessary at item 2
+(optimizations), the first item requiring C++/Metal changes.
+
+## Portability rules — do not break these
+
+The desktop shell (Tauri or Electron) is deliberately deferred, not abandoned.
+These five rules are what keep that port an afternoon's work instead of a
+rewrite, and they cost nothing while they hold:
+
+1. `base: './'` in `vite.config.ts`. Absolute asset paths 404 under `file://`.
+2. No router. If one is ever needed, hash-based only — `history.pushState`
+   breaks outside an HTTP origin.
+3. No SSR framework. A server-rendered app has no static bundle to wrap.
+4. No Node APIs (`fs`, `path`, `process`) in app code.
+5. All network access stays in `src/lib/llama.ts` — the single file a shell port
+   would ever need to touch.
+
+Corollary for images: put them in `src/assets/` and `import` them, so Vite
+hashes and rewrites the URLs. Files in `public/` are referenced by absolute path
+and break in a packaged app.
+
+## llama-server facts worth not rediscovering
+
+Probed against **0.4.1, build 10964, commit `b29c606e2`** (macOS arm64).
+
+**CORS is already handled.** The server answers `OPTIONS` preflight and sets
+`Access-Control-Allow-Origin: *`, so plain browser `fetch` works from a page,
+a Tauri WKWebView and Electron alike. No native HTTP bridge is needed.
+
+**Reasoning models stream two channels.** Qwen3.5 puts thinking in
+`delta.reasoning_content` and the answer in `delta.content`. Rendering only
+`content` yields a blank reply. Both must be handled.
+
+**Thinking defaults off.** Sent as `chat_template_kwargs: {"enable_thinking":
+false}` — verified to be the switch that actually works per-request.
+`reasoning_budget` in the request body is silently ignored; it is a CLI flag
+only. This matters: Qwen3.5-0.8B with thinking on does not converge. Asked to
+"say hello in exactly 5 words" it produced 2000 reasoning tokens and no answer.
+
+**The `default` preset is a trap.** It names no weights. Loading it makes the
+router spawn a *nested router* that never serves a completion, so the request
+hangs forever with no error. `getModels()` filters out any preset whose
+`status.args` contain no `--hf-repo`/`-hf`/`--model`/`-m`.
+
+**Model status vocabulary** is richer than loaded/unloaded: also `sleeping`
+(resident but idle, from `--sleep-idle-seconds`) and `loading`. `sleeping`
+counts as ready — see `isResident()`.
+
+**Router mode changes some endpoints.** `/slots` requires the model named:
+`/slots?model=<id>`. Without it you get a 400, not a list.
+
+**Stick to the stable surface.** Only `/v1/chat/completions` and `/v1/models`
+are used. The router endpoints (`/models/load`, `/models/sse`) are new and still
+changing upstream, and Homebrew updates llama.cpp frequently.
+
+## Gotchas in our own code
+
+- **Never use `EventSource`** for streaming — it is GET-only and cannot carry a
+  JSON body. Streaming is `fetch` + `response.body.getReader()` + `TextDecoder`.
+- **SSE frames split across chunk boundaries.** `SSEParser` holds the trailing
+  partial; `sse.test.ts` covers this down to one-character slices. Any change
+  there must keep those tests green.
+- **Stop is `AbortController.abort()`.** Dropping the connection is what makes
+  llama-server cancel generation and free the slot; there is no cancel endpoint.
+  An abort surfaces as a thrown exception — check `signal.aborted` before
+  treating it as a failure.
+- `useChat.send` snapshots history into a local before `setState`, because
+  reading it back from state would race the update.
+
+## Commands
+
+```bash
+./run.sh                 # llama-server :8080
+cd app && npm run dev    # UI on :5173, also bound to the LAN
+cd app && npm test       # SSE parser unit tests (no model needed)
+cd app && npm run build  # typecheck + bundle
+cd app && npm run lint
+```
+
+## Testing without burning GPU
+
+Driving the real model is expensive and makes the machine hot. Most UI behaviour
+can be verified with no inference at all by seeding `localStorage` under the key
+`plumpen:conversations` and reloading, and by intercepting
+`**/v1/chat/completions` to exercise the error path. Reserve live generation for
+the things that genuinely need it: incremental painting and stop/slot-release.
+
+## Conventions
+
+- Commit subjects short (~50 chars); put the reasoning in docs like this file,
+  not in the commit body.
