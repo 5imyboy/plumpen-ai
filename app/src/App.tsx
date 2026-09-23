@@ -48,13 +48,24 @@ export default function App() {
             ))}
           </select>
 
-          <label className="think-toggle" title="Reasoning models think before answering. Small models can think without ever finishing.">
+          <label
+            className="think-toggle"
+            title="Let the model think before answering"
+          >
             <input
               type="checkbox"
               checked={chat.thinking}
               onChange={(e) => chat.setThinking(e.target.checked)}
             />
             Thinking
+            {/* Surfaced only while enabled, and visibly rather than as a
+                tooltip: small models can reason without ever terminating,
+                and a hover title never renders on touch. */}
+            {chat.thinking && (
+              <span className="think-warn" title="Small models may never stop">
+                may not stop
+              </span>
+            )}
           </label>
         </header>
 
