@@ -58,9 +58,6 @@ export default function App() {
               onChange={(e) => chat.setThinking(e.target.checked)}
             />
             Thinking
-            {/* Surfaced only while enabled, and visibly rather than as a
-                tooltip: small models can reason without ever terminating,
-                and a hover title never renders on touch. */}
             {chat.thinking && (
               <span className="think-warn" title="Small models may never stop">
                 may not stop

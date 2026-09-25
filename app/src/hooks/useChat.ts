@@ -32,9 +32,9 @@ export function useChat() {
     saveConversations(conversations)
   }, [conversations])
 
-  // Discover models once. Drop presets that name no weights (llama-server's
-  // built-in `default` is one; picking it hangs the request), then prefer a model
-  // already resident so the first reply doesn't wait on a load.
+  // Discover models once. Drop presets that name no weights (having 
+  // no weights causes 'runnable' to be false), then prefer a model
+  // already resident so the first reply isn't delayed by loading a new model.
   useEffect(() => {
     const ac = new AbortController()
     getModels(ac.signal)
