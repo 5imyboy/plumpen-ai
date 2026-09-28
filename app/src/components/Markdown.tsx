@@ -1,6 +1,7 @@
 // The 'common' bundle carries ~40 widely used languages instead of all ~190,
 // which is the difference between a ~1.3MB and a ~0.6MB app bundle.
 import hljs from 'highlight.js/lib/common'
+import 'highlight.js/styles/github.css'
 import { useEffect, useRef } from 'react'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'

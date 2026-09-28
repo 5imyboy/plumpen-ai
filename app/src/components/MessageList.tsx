@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import type { ChatStatus, Message as Msg } from '../lib/types'
 import { Message } from './Message'
+import mascot from '../assets/MascotDefault.png'
 
 export function MessageList({
   messages,
@@ -76,6 +77,7 @@ function Connecting() {
 function Empty() {
   return (
     <div className="empty">
+      <img className="empty-mascot" src={mascot} alt="" />
       <h1>Plumpen</h1>
       <p>A local chat UI for llama-server. Nothing leaves this machine.</p>
     </div>

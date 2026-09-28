@@ -48,7 +48,7 @@
 }
 
 .chat-item:hover {
-  background: #232020;
+  background: var(--bg-hover);
   color: var(--text);
 }
 
@@ -85,7 +85,7 @@
 }
 
 .chat-actions button:hover {
-  background: #383331;
+  background: var(--bg-hover-strong);
   color: var(--text);
 }
 
@@ -174,9 +174,23 @@
 }
 
 .empty {
-  margin-top: 18vh;
+  margin-top: 10vh;
   text-align: center;
   color: var(--text-dim);
+}
+
+/* The PNG is a 1920² canvas with the bird small in the middle; crop the
+   whitespace rather than shipping a second, trimmed asset. */
+.empty-mascot {
+  display: block;
+  width: 360px;
+  max-width: 100%;
+  height: 150px;
+  margin: 0 auto 6px;
+  object-fit: cover;
+  object-position: 50% 53%;
+  /* Drops the canvas's white so it takes on whatever background is behind it. */
+  mix-blend-mode: multiply;
 }
 
 .empty h1 {
@@ -238,8 +252,8 @@
 
 .error-box {
   border: 1px solid var(--danger);
-  background: #2a1a18;
-  color: #f0b5ac;
+  background: var(--danger-bg);
+  color: var(--danger-text);
   border-radius: 9px;
   padding: 10px 13px;
   font-size: 14px;
@@ -324,7 +338,7 @@
   margin-top: 6px;
   padding: 10px 13px;
   border-left: 2px solid var(--border);
-  background: #191616;
+  background: var(--bg-sunken);
   border-radius: 0 8px 8px 0;
   color: var(--text-dim);
   font-size: 13.5px;
@@ -403,7 +417,7 @@
 
 .code-block {
   position: relative;
-  background: #0e0d0c;
+  background: var(--bg-code);
   border: 1px solid var(--border);
   border-radius: 9px;
   margin: 0 0 0.85em;
@@ -470,7 +484,7 @@
   border-radius: 9px;
   padding: 9px 15px;
   background: var(--accent);
-  color: #1a1109;
+  color: var(--on-accent);
   font-weight: 600;
   font-size: 14px;
   display: inline-flex;
@@ -542,7 +556,7 @@
     display: block;
     position: fixed;
     inset: 0;
-    background: rgba(0, 0, 0, 0.5);
+    background: rgba(43, 29, 29, 0.3);
     z-index: 10;
   }
 
