@@ -60,6 +60,13 @@ export function MessageList({
           />
         ))}
         {status === 'connecting' && <Connecting />}
+        {visible.length > 0 && (
+          <div>
+            <span className="thread-mascot">
+              <img src={mascot} alt="" />
+            </span>
+          </div>
+        )}
       </div>
     </div>
   )
