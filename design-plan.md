@@ -9,14 +9,22 @@ After that, I'll add various extra features as I see fit.
 3. [ ] Accessible via multiple devices (laptop + phone)
 4. [ ] Experiment with training AI (discard if too large in scope)
 
-## UI Wrapper
+## 1. UI Wrapper
+
+### Mascot
+- [x] on front page
+- [x] below every message in active thread
+- [ ] sleeping after model is unloaded
+- [ ] wakes up on user input after sleep
+- [ ] speaks while model is outputting response
+- [ ] thinks while model is thinking
 
 
-## Speedups and Optimizations
+## 2. Speedups and Optimizations
 
 
-## Experimentations with Training
+## 3. Experimentations with Training
 
 
-## Multi Device Accessibility
+## 4. Multi Device Accessibility
 
