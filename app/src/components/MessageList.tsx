@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import type { ChatStatus, Message as Msg } from '../lib/types'
 import { Message } from './Message'
 import mascot from '../assets/MascotDefault.png'
+import sleeping from '../assets/MascotSleeping.png'
 
 export function MessageList({
   messages,
@@ -61,9 +62,16 @@ export function MessageList({
         ))}
         {status === 'connecting' && <Connecting />}
         {visible.length > 0 && (
-          <div>
-            <span className="thread-mascot">
-              <img src={mascot} alt="" />
+          <div className="thread-mascot">
+            <span className="thread-mascot-crop">
+              <img src={sleeping} alt="" />
+            </span>
+            <span className="zzz" aria-hidden="true">
+              {[0, 1, 2].map((n) => (
+                <i key={n} style={{ '--i': n } as React.CSSProperties}>
+                  z
+                </i>
+              ))}
             </span>
           </div>
         )}

@@ -189,19 +189,64 @@
   object-fit: cover;
 }
 
-/* Mascot wrapper to hide all extra whitespace from mascot. */
+/* Positioning context for the crop and the Zs. It doesn't clip, so the Zs
+   aren't cut off by the crop's overflow. */
 .thread-mascot {
+  position: relative;
+  width: 160px;
+  flex: none;
+}
+
+/* Mascot wrapper to hide all extra whitespace from mascot. */
+.thread-mascot-crop {
   display: block;
   width: 160px;
   height: 160px;
   overflow: hidden;
-  flex: none;
 }
 
-.thread-mascot img {
+.thread-mascot-crop img {
   display: block;
   width: 320px;
   margin: -80px 0 0 -80px;
+}
+
+/* Zs drift off the head. Staggered delays, one or two are always in flight. */
+.zzz i {
+  position: absolute;
+  left: 108px;
+  top: 30px;
+  font-size: calc(18px + var(--i) * -4px);
+  font-style: normal;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--text-dim);
+  pointer-events: none;
+  animation: zzz 3s ease-out infinite;
+  animation-delay: calc(var(--i) * 1s);
+}
+
+@keyframes zzz {
+  0% {
+    transform: translate(0, calc(-8px + var(--i) * 4px));
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(20px, calc(-38px + var(--i) * 4px));
+    opacity: 0;
+  }
+}
+
+/* A static trail instead of motion. */
+@media (prefers-reduced-motion: reduce) {
+  .zzz i {
+    transform: translate(calc(2px + var(--i) * 9px), calc(-4px - var(--i) * 17px));
+    animation: none;
+    opacity: 1;
+  }
 }
 
 .empty h1 {
