@@ -66,7 +66,11 @@ export default function App() {
           </label>
         </header>
 
-        <MessageList messages={chat.active.messages} status={chat.status} />
+        <MessageList
+          messages={chat.active.messages}
+          status={chat.status}
+          asleep={chat.asleep}
+        />
 
         <Composer
           status={chat.status}

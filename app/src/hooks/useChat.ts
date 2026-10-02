@@ -4,7 +4,9 @@ import { loadConversations, saveConversations, titleFrom } from '../lib/storage'
 import type { ChatStatus, Conversation, Message, ModelInfo } from '../lib/types'
 import { isResident, newId } from '../lib/types'
 
-const emptyConversation = (): Conversation => ({
+const POLL_MS = 15_000
+
+const emptyConversation =(): Conversation => ({
   id: newId(),
   title: 'New chat',
   createdAt: Date.now(),
@@ -32,12 +34,11 @@ export function useChat() {
     saveConversations(conversations)
   }, [conversations])
 
-  // Discover models once. Drop presets that name no weights (having 
-  // no weights causes 'runnable' to be false), then prefer a model
-  // already resident so the first reply isn't delayed by loading a new model.
-  useEffect(() => {
-    const ac = new AbortController()
-    getModels(ac.signal)
+  // First call picks a model, later calls check if any model is loaded.
+  // Drop presets that name no weights (having no weights causes 'runnable'
+  // to be false), then prefer a model that's already resident.
+  const refreshModels = useCallback((signal?: AbortSignal) => {
+    getModels(signal)
       .then((list) => {
         const usable = list.filter((m) => m.runnable)
         setModels(usable)
@@ -46,9 +47,30 @@ export function useChat() {
           return usable.find(isResident)?.id ?? usable[0]?.id ?? ''
         })
       })
-      .catch(() => setModels([]))
-    return () => ac.abort()
+      .catch(() => {
+        if (!signal?.aborted) setModels([])
+      })
   }, [])
+
+  // Poll so the UI notices when the server idles a model out
+  // (--sleep-idle-seconds in run.sh). Paused while the tab is hidden, 
+  // catches up on return.
+  useEffect(() => {
+    const ac = new AbortController()
+    refreshModels(ac.signal)
+    const timer = setInterval(() => {
+      if (!document.hidden) refreshModels(ac.signal)
+    }, POLL_MS)
+    const onVisible = () => {
+      if (!document.hidden) refreshModels(ac.signal)
+    }
+    document.addEventListener('visibilitychange', onVisible)
+    return () => {
+      ac.abort()
+      clearInterval(timer)
+      document.removeEventListener('visibilitychange', onVisible)
+    }
+  }, [refreshModels])
 
   const patchActive = useCallback(
     (fn: (c: Conversation) => Conversation) => {
@@ -129,9 +151,11 @@ export function useChat() {
         setStatus('error')
       } finally {
         abortRef.current = null
+        // don't leave the UI showing it asleep until the next poll.
+        refreshModels()
       }
     },
-    [active, model, patchActive, patchLast, status, thinking],
+    [active, model, patchActive, patchLast, refreshModels, status, thinking],
   )
 
   /** Dropping the connection makes llama-server cancel generation and free the slot. */
@@ -165,6 +189,11 @@ export function useChat() {
     )
   }, [])
 
+  const modelStatus = models.find((m) => m.id === model)?.status
+  const asleep =
+    status === 'idle' &&
+    (modelStatus === 'sleeping' || modelStatus === 'unloaded')
+
   return {
     conversations,
     active,
@@ -174,6 +203,7 @@ export function useChat() {
     models,
     model,
     setModel,
+    asleep,
     thinking,
     setThinking,
     send,

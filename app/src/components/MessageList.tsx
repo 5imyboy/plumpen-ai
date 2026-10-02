@@ -7,9 +7,11 @@ import sleeping from '../assets/MascotSleeping.png'
 export function MessageList({
   messages,
   status,
+  asleep,
 }: {
   messages: Msg[]
   status: ChatStatus
+  asleep: boolean
 }) {
   const scrollRef = useRef<HTMLDivElement>(null)
   // Autoscroll follows new tokens, but stops the moment the user scrolls up to
@@ -64,15 +66,17 @@ export function MessageList({
         {visible.length > 0 && (
           <div className="thread-mascot">
             <span className="thread-mascot-crop">
-              <img src={sleeping} alt="" />
+              <img src={asleep ? sleeping : mascot} alt="" />
             </span>
-            <span className="zzz" aria-hidden="true">
-              {[0, 1, 2].map((n) => (
-                <i key={n} style={{ '--i': n } as React.CSSProperties}>
-                  z
-                </i>
-              ))}
-            </span>
+            {asleep && (
+              <span className="zzz" aria-hidden="true">
+                {[0, 1, 2].map((n) => (
+                  <i key={n} style={{ '--i': n } as React.CSSProperties}>
+                    z
+                  </i>
+                ))}
+              </span>
+            )}
           </div>
         )}
       </div>
