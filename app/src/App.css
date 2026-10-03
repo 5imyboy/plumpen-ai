@@ -468,11 +468,10 @@
   border-radius: 5px;
   padding: 1px 5px;
   font-size: 0.88em;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--font-mono);
 }
 
 .code-block {
-  position: relative;
   background: var(--bg-code);
   border: 1px solid var(--border);
   border-radius: 9px;
@@ -495,10 +494,15 @@
   overflow-x: auto;
 }
 
-.code-block code {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+/* .md raises specificity above the highlight.js theme's `pre code.hljs`,
+   which would otherwise add its own white background and padding. */
+.md .code-block code {
+  font-family: var(--font-mono);
   font-size: 13px;
   line-height: 1.55;
+  display: inline;
+  padding: 0;
+  background: none;
 }
 
 /* ---------- composer ---------- */

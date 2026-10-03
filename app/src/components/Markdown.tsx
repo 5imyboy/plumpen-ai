@@ -1,80 +1,76 @@
-// The 'common' bundle carries ~40 widely used languages instead of all ~190,
-// which is the difference between a ~1.3MB and a ~0.6MB app bundle.
-import hljs from 'highlight.js/lib/common'
 import 'highlight.js/styles/github.css'
-import { useEffect, useRef } from 'react'
-import ReactMarkdown from 'react-markdown'
+import type { ReactNode } from 'react'
+import ReactMarkdown, { type Components } from 'react-markdown'
+import rehypeHighlight from 'rehype-highlight'
 import remarkGfm from 'remark-gfm'
 
-/**
- * Model output rendered as markdown.
- *
- * Note: `rehype-raw` is deliberately NOT enabled. react-markdown escapes raw HTML
- * by default, and that default is the safety property worth keeping for text a
- * model produced.
- */
+// Module-level so they keep one identity. react-markdown uses each override as
+// an element type; a fresh function per render is a *different* type to React,
+// so every re-render (e.g. the model-status poll) would unmount and remount all
+// code blocks. The collapse while they remount clamps the scroll position.
+const remarkPlugins = [remarkGfm]
+
+// Tokens arrive as ordinary React elements.
+// no innerHTML anywhere, and a code block is never painted empty.
+const rehypePlugins = [rehypeHighlight]
+
+const components: Components = {
+  // A fenced block with a language gets the labelled frame. Without one it
+  // stays a bare <pre>, as before.
+  pre({ node, children }) {
+    const code = node?.children[0]
+    const classes = code?.type === 'element' ? code.properties.className : undefined
+    const language = Array.isArray(classes)
+      ? classes.map(String).find((c) => c.startsWith('language-'))?.slice(9)
+      : undefined
+    if (!language) return <pre>{children}</pre>
+    return (
+      <div className="code-block">
+        <div className="code-lang">{language}</div>
+        <pre>{children}</pre>
+      </div>
+    )
+  },
+  code(props) {
+    const { children, className, node: _node, ...rest } = props
+    // Inline code (and an unlabelled fence) has no language class.
+    if (!/language-\w+/.test(className ?? '')) {
+      return (
+        <code className="inline-code" {...rest}>
+          {children}
+        </code>
+      )
+    }
+    return <code className={className}>{trimTrailingNewline(children)}</code>
+  },
+  a(props) {
+    return <a {...props} target="_blank" rel="noreferrer noopener" />
+  },
+}
+
+/** Markdown keeps the fence's final newline, which <pre> renders as a blank line. */
+function trimTrailingNewline(children: ReactNode): ReactNode {
+  if (typeof children === 'string') return children.replace(/\n$/, '')
+  if (Array.isArray(children)) {
+    const last = children[children.length - 1]
+    if (typeof last === 'string') {
+      return [...children.slice(0, -1), last.replace(/\n$/, '')]
+    }
+  }
+  return children
+}
+
+/** Model output rendered as markdown. */
 export function Markdown({ children }: { children: string }) {
   return (
     <div className="md">
       <ReactMarkdown
-        remarkPlugins={[remarkGfm]}
-        components={{
-          code(props) {
-            const { children, className, ...rest } = props
-            const match = /language-(\w+)/.exec(className ?? '')
-            // Inline code has no language class and no newline.
-            if (!match) {
-              return (
-                <code className="inline-code" {...rest}>
-                  {children}
-                </code>
-              )
-            }
-            return (
-              <CodeBlock language={match[1]}>{String(children)}</CodeBlock>
-            )
-          },
-          a(props) {
-            return <a {...props} target="_blank" rel="noreferrer noopener" />
-          },
-        }}
+        remarkPlugins={remarkPlugins}
+        rehypePlugins={rehypePlugins}
+        components={components}
       >
         {children}
       </ReactMarkdown>
-    </div>
-  )
-}
-
-function CodeBlock({
-  language,
-  children,
-}: {
-  language: string
-  children: string
-}) {
-  const ref = useRef<HTMLElement>(null)
-  const code = children.replace(/\n$/, '')
-
-  useEffect(() => {
-    const el = ref.current
-    if (!el) return
-    // Re-highlight on every change: during streaming the block grows token by token.
-    try {
-      el.innerHTML = hljs.highlight(code, {
-        language: hljs.getLanguage(language) ? language : 'plaintext',
-        ignoreIllegals: true,
-      }).value
-    } catch {
-      el.textContent = code
-    }
-  }, [code, language])
-
-  return (
-    <div className="code-block">
-      <div className="code-lang">{language}</div>
-      <pre>
-        <code ref={ref} className={`language-${language}`} />
-      </pre>
     </div>
   )
 }

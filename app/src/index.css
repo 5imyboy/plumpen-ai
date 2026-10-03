@@ -19,6 +19,7 @@
   --danger: #c0392b;
   --danger-bg: #fdeceb;
   --danger-text: #9b2c20;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
 
   color-scheme: light;
   font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI',
