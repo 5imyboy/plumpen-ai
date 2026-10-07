@@ -91,7 +91,6 @@ export async function streamChat(opts: StreamOptions): Promise<void> {
     stream: true,
   }
   // Verified against llama-server 0.4.1: this is the switch that works per-request.
-  // (`reasoning_budget` in the body is ignored -- it is a CLI-only flag.)
   if (!thinking) payload.chat_template_kwargs = { enable_thinking: false }
 
   let res: Response
