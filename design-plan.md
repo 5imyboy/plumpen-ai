@@ -16,8 +16,8 @@ After that, I'll add various extra features as I see fit.
 - [x] below every message in active thread
 - [x] sleeping after model is unloaded
 - [x] wakes up on user input after sleep
-- [ ] speaks while model is outputting response
-- [ ] thinks while model is thinking
+- [x] speaks while model is outputting response
+- [x] thinks while model is thinking
 
 
 ## 2. Speedups and Optimizations

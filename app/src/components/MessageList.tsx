@@ -4,6 +4,7 @@ import { Message } from './Message'
 import mascot from '../assets/MascotDefault.png'
 import sleepingImg from '../assets/MascotSleeping.png'
 import speakingImg from '../assets/MascotSpeaking.png'
+import thinkingImg from '../assets/MascotThinking.png'
 
 export function MessageList({
   messages,
@@ -50,8 +51,11 @@ export function MessageList({
       : messages
 
   const lastIndex = visible.length - 1
-  // As tokens arive (as output generates), the bird talks along
-  const speaking = status === 'streaming'
+  // The bird thinks from user message until the first word of the answer,
+  // then talks as it streams.
+  const generating = status === 'connecting' || status === 'streaming'
+  const speaking = generating && !!last.content
+  const thinking = generating && !speaking
 
   return (
     <div className="messages" ref={scrollRef}>
@@ -74,7 +78,7 @@ export function MessageList({
             <span
               className={`thread-mascot-crop${speaking ? ' speaking' : ''}`}
             >
-              <img src={asleep ? sleepingImg : mascot} alt="" />
+              <img src={asleep ? sleepingImg : thinking ? thinkingImg : mascot} alt="" />
               {speaking && <img src={speakingImg} alt="" />}
             </span>
             {asleep && (
