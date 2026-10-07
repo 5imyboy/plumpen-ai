@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef } from 'react'
 import type { ChatStatus, Message as Msg } from '../lib/types'
 import { Message } from './Message'
 import mascot from '../assets/MascotDefault.png'
@@ -15,10 +15,10 @@ export function MessageList({
   asleep: boolean
 }) {
   const scrollRef = useRef<HTMLDivElement>(null)
-  // Autoscroll follows new tokens, but stops the moment the user scrolls up to
-  // read something. Re-arms when they return to the bottom.
-  const pinned = useRef(true)
 
+  // Autoscroll follows new messages, but stops when the user scrolls up to read
+  // something. Use 'pinned' to track when to keep scroll position on the bottom.
+  const pinned = useRef(true)
   useEffect(() => {
     const el = scrollRef.current
     if (!el) return
@@ -30,7 +30,10 @@ export function MessageList({
     return () => el.removeEventListener('scroll', onScroll)
   }, [])
 
-  useEffect(() => {
+  // Keeps scroll position on the bottom of the page when pinned = true. 
+  // Layout Effect runs before the browser paints, so scroll position doesn't 
+  // awkwardly jump on every new generated line.
+  useLayoutEffect(() => {
     const el = scrollRef.current
     if (el && pinned.current) el.scrollTop = el.scrollHeight
   })
