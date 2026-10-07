@@ -199,17 +199,45 @@
 
 /* Mascot wrapper to hide all extra whitespace from mascot. */
 .thread-mascot-crop {
-  display: block;
+  display: grid;
   width: 160px;
   height: 160px;
   overflow: hidden;
 }
 
+/* grid-area 1/1 puts every image in the same cell so they stack while
+   staying in normal flow. */
 .thread-mascot-crop img {
+  grid-area: 1 / 1;
   display: block;
   width: 320px;
   margin: -80px 0 0 -80px;
 }
+
+
+/* ANIMATION: SPEAKING */
+
+/* Speaking: the default and open beak birds are stacked and take turns. */
+.thread-mascot-crop.speaking img {
+  animation: speak 1s step-end infinite;
+}
+
+/* Second image (open beak) waits half a cycle */
+.thread-mascot-crop.speaking img + img {
+  animation-delay: .5s;
+}
+
+@keyframes speak {
+  0% {
+    visibility: hidden;
+  }
+  50% {
+    visibility: visible;
+  }
+}
+
+
+/* ANIMATION: SLEEPING */
 
 /* Zs drift off the head. Staggered delays, one or two are always in flight. */
 .zzz i {
@@ -248,6 +276,7 @@
     opacity: 1;
   }
 }
+
 
 .empty h1 {
   color: var(--accent);

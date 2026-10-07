@@ -2,7 +2,8 @@ import { useEffect, useRef } from 'react'
 import type { ChatStatus, Message as Msg } from '../lib/types'
 import { Message } from './Message'
 import mascot from '../assets/MascotDefault.png'
-import sleeping from '../assets/MascotSleeping.png'
+import sleepingImg from '../assets/MascotSleeping.png'
+import speakingImg from '../assets/MascotSpeaking.png'
 
 export function MessageList({
   messages,
@@ -46,6 +47,8 @@ export function MessageList({
       : messages
 
   const lastIndex = visible.length - 1
+  // As tokens arive (as output generates), the bird talks along
+  const speaking = status === 'streaming'
 
   return (
     <div className="messages" ref={scrollRef}>
@@ -65,8 +68,11 @@ export function MessageList({
         {status === 'connecting' && <Connecting />}
         {visible.length > 0 && (
           <div className="thread-mascot">
-            <span className="thread-mascot-crop">
-              <img src={asleep ? sleeping : mascot} alt="" />
+            <span
+              className={`thread-mascot-crop${speaking ? ' speaking' : ''}`}
+            >
+              <img src={asleep ? sleepingImg : mascot} alt="" />
+              {speaking && <img src={speakingImg} alt="" />}
             </span>
             {asleep && (
               <span className="zzz" aria-hidden="true">

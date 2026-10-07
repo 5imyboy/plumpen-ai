@@ -14,8 +14,8 @@ After that, I'll add various extra features as I see fit.
 ### Mascot
 - [x] on front page
 - [x] below every message in active thread
-- [ ] sleeping after model is unloaded
-- [ ] wakes up on user input after sleep
+- [x] sleeping after model is unloaded
+- [x] wakes up on user input after sleep
 - [ ] speaks while model is outputting response
 - [ ] thinks while model is thinking
 
