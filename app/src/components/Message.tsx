@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import type { Message as Msg } from '../lib/types'
 import { Markdown } from './Markdown'
 
@@ -60,6 +60,21 @@ function Reasoning({
   const [override, setOverride] = useState<boolean | null>(null)
   const open = override ?? defaultOpen
 
+  // Keep scroll position on the bottom of the scroll box, just like the outside 
+  // thread.
+  const bodyRef = useRef<HTMLDivElement>(null)
+  const pinned = useRef(true)
+
+  useLayoutEffect(() => {
+    const el = bodyRef.current
+    if (el && live && pinned.current) el.scrollTop = el.scrollHeight
+  }, [text, open, live])
+
+  const onScroll = () => {
+    const el = bodyRef.current
+    if (el) pinned.current = el.scrollHeight - el.scrollTop - el.clientHeight < 40
+  }
+
   return (
     <div className={`reasoning ${open ? 'open' : ''}`}>
       <button className="reasoning-toggle" onClick={() => setOverride(!open)}>
@@ -67,7 +82,11 @@ function Reasoning({
         {live ? 'Thinking' : 'Thought process'}
         {live && <span className="dots" />}
       </button>
-      {open && <div className="reasoning-body">{text}</div>}
+      {open && (
+        <div className="reasoning-body" ref={bodyRef} onScroll={onScroll}>
+          {text}
+        </div>
+      )}
     </div>
   )
 }
