@@ -7,5 +7,4 @@ llama-server --models-preset ~/LocalLLM/plumpen-ai/models.ini \
              --models-max 1 \
              --ctx-size $context \
              --sleep-idle-seconds 300 \
-             --reasoning-budget $(($context/8)) \
-             --reasoning-budget-message "Time to answer."
+             --reasoning-budget-message "[CONTEXT USED UP, TIME TO ANSWER]"

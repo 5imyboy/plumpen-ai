@@ -77,6 +77,16 @@ export interface StreamOptions extends StreamHandlers {
   thinking: boolean
 }
 
+/**
+ * IMPORTANT: THESE ARE QUEN3.5-2B SPECIFIC VALUES
+ * source: https://huggingface.co/Qwen/Qwen3.5-2B
+ * Sent per request because the two modes want different values.
+ */
+const SAMPLING = {
+  thinking: { temperature: 1.0, top_p: 0.95, top_k: 20, min_p: 0, presence_penalty: 1.5 },
+  direct: { temperature: 1.0, top_p: 1.0, top_k: 20, min_p: 0, presence_penalty: 2.0 },
+}
+
 interface ChunkDelta {
   content?: string | null
   reasoning_content?: string | null
@@ -89,6 +99,7 @@ export async function streamChat(opts: StreamOptions): Promise<void> {
     model,
     messages: messages.map((m) => ({ role: m.role, content: m.content })),
     stream: true,
+    ...(thinking ? SAMPLING.thinking : SAMPLING.direct),
   }
   // Verified against llama-server 0.4.1: this is the switch that works per-request.
   if (!thinking) payload.chat_template_kwargs = { enable_thinking: false }
