@@ -20,11 +20,23 @@ After that, I'll add various extra features as I see fit.
 - [x] thinks while model is thinking
 
 
-## 2. Speedups and Optimizations
+## 2. Multi Device Accessibility
+
+### Mobile
+ - [ ] Google Play
+ - [ ] App Store
+
+### Desktop
+ - [ ] Electron?
 
 
-## 3. Experimentations with Training
+## 3. Speedups and Optimizations
+
+### Functional
+- [ ] decide on optimal cache size
+- [ ] cache fill failure (stop session, compact, delete oldest tokens)
+  - [ ] behavior depends on cache size
 
 
-## 4. Multi Device Accessibility
+## 4. Experimentations with Training
 
