@@ -22,12 +22,24 @@ After that, I'll add various extra features as I see fit.
 
 ## 2. Multi Device Accessibility
 
-### Mobile
- - [ ] Google Play
- - [ ] App Store
+Shell: Tauri 2 for desktop, iOS and Android. Every device runs the model itself,
+and a phone-to-Mac connection is a later enhancement.
+
+### Shared
+ - [x] inference facade (`src/lib/inference.ts`) so the UI is backend-agnostic
 
 ### Desktop
- - [ ] Electron?
+ - [x] Tauri shell
+ - [ ] app starts/stops llama-server (reuses one already running)
+
+### Mobile
+ - [ ] spike: llama.cpp in-process on a real iPhone + Android phone (2B model)
+ - [ ] on-device engine (Rust, `llama-cpp-2`) with streaming, stop, idle unload
+ - [ ] streaming `<think>` splitter + tests
+ - [ ] model manager (download / delete, memory check)
+ - [ ] Google Play
+ - [ ] App Store
+ - [ ] Mobile Connection Option
 
 
 ## 3. Speedups and Optimizations

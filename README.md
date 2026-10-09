@@ -25,15 +25,32 @@ npm run dev              # http://localhost:5173
 The dev server also binds the LAN address it prints, so a phone on the same
 network can open it.
 
+### Desktop app (Tauri)
+
+Needs Rust ([rustup](https://rustup.rs)) and Homebrew's `llama.cpp`.
+
+```bash
+cd app
+npm run tauri:dev        # app window with hot reload (starts its own Vite)
+npm run tauri:build      # src-tauri/target/release/bundle/macos/Plumpen.app
+```
+
+The app starts `llama-server` itself and stops it, model processes included, on
+quit. If something already answers on :8080 (e.g. `./run.sh`), it reuses that and
+leaves it running. Server output goes to
+`~/Library/Logs/com.plumpen.chat/llama-server.log`.
+
 ## Layout
 
 ```
 run.sh        starts llama-server (Homebrew build, unmodified)
 models.ini    model presets for llama-server's router
 app/          the UI -- a plain Vite + React SPA
+app/src-tauri desktop shell (Tauri 2); owns llama-server's lifetime
 ```
 
-`app/src/lib/llama.ts` is the only module that talks to the network.
+The UI imports inference only from `app/src/lib/inference.ts`, which today
+forwards to `llama.ts`, the only module that talks to the network.
 
 ## On "OpenAI-compatible"
 

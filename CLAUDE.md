@@ -7,7 +7,9 @@ how to run it.
 ## Architecture in one line
 
 `llama-server` (Homebrew, unmodified) serves HTTP on :8080; `app/` is a plain
-Vite + React SPA that talks to it. Two processes, no backend of our own.
+Vite + React SPA that talks to it. In the browser that is two processes; the
+Tauri desktop app (`app/src-tauri/`) spawns and stops `llama-server` itself, but
+the UI still talks plain HTTP to it.
 
 **llama.cpp is not forked.** Everything item 1 needs is already exposed over
 HTTP, so this is a pure client. A fork becomes necessary at item 2
@@ -24,8 +26,9 @@ rewrite, and they cost nothing while they hold:
    breaks outside an HTTP origin.
 3. No SSR framework. A server-rendered app has no static bundle to wrap.
 4. No Node APIs (`fs`, `path`, `process`) in app code.
-5. All network access stays in `src/lib/llama.ts` — the single file a shell port
-   would ever need to touch.
+5. All network access stays in `src/lib/llama.ts`, and the UI imports inference
+   only from `src/lib/inference.ts`. The on-device mobile engine (planned) plugs
+   in behind that facade with the same signatures.
 
 Corollary for images: put them in `src/assets/` and `import` them, so Vite
 hashes and rewrites the URLs. Files in `public/` are referenced by absolute path
@@ -79,6 +82,18 @@ changing upstream, and Homebrew updates llama.cpp frequently.
 - `useChat.send` snapshots history into a local before `setState`, because
   reading it back from state would race the update.
 
+## Desktop shell (`app/src-tauri/`)
+
+- `server.rs` duplicates `run.sh`'s flags. **Keep them in sync.**
+- It spawns `llama-server` in its own process group and stops the *group*
+  (SIGTERM, then SIGKILL after 5 s). Router mode runs each model as a child
+  process; killing only the router orphans a multi-GB model process.
+- If :8080 already answers `/health`, it reuses that server and never stops it.
+- Finder-launched apps get a minimal PATH, so the binary is looked up in
+  `/opt/homebrew/bin` and `/usr/local/bin` before `$PATH`.
+- `strictPort` is on: `tauri:dev` starts its own Vite on :5173 and fails if
+  `npm run dev` is already running.
+
 ## Commands
 
 ```bash
@@ -87,6 +102,8 @@ cd app && npm run dev    # UI on :5173, also bound to the LAN
 cd app && npm test       # SSE parser unit tests (no model needed)
 cd app && npm run build  # typecheck + bundle
 cd app && npm run lint
+cd app && npm run tauri:dev    # desktop app (needs Rust)
+cd app && npm run tauri:build  # Plumpen.app
 ```
 
 ## Testing without burning GPU
