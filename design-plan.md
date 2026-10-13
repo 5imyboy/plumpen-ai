@@ -5,8 +5,8 @@ After that, I'll add various extra features as I see fit.
 
 # Feature Checklist
 1. [ ] UI wrapper for llama server (Plumpen)
-2. [ ] Experiment with speedups and optimizations
-3. [ ] Accessible via multiple devices (laptop + phone)
+2. [ ] Accessible via multiple devices (laptop + phone)
+3. [ ] Experiment with speedups and optimizations
 4. [ ] Experiment with training AI (discard if too large in scope)
 
 ## 1. UI Wrapper
