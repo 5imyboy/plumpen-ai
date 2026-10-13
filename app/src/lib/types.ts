@@ -40,6 +40,26 @@ export interface ModelInfo {
 export const isResident = (m: ModelInfo): boolean =>
   m.status === 'loaded' || m.status === 'sleeping'
 
+/** Every inference backend throws this for failures worth showing the user. */
+export class LlamaError extends Error {}
+
+export interface StreamHandlers {
+  /** A piece of the visible reply. */
+  onContent(delta: string): void
+  /** A piece of the model's thinking. Reasoning models emit these before any content. */
+  onReasoning(delta: string): void
+  /** Fired once, when the first token of any kind arrives. */
+  onFirstToken?(): void
+}
+
+export interface StreamOptions extends StreamHandlers {
+  model: string
+  messages: Message[]
+  signal: AbortSignal
+  /** Reasoning models loop forever on small prompts; default off. */
+  thinking: boolean
+}
+
 export type ChatStatus = 'idle' | 'connecting' | 'streaming' | 'error'
 
 export const newId = (): string =>

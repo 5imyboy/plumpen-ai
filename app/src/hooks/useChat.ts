@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { LlamaError, getModels, streamChat } from '../lib/llama'
+import { LlamaError, getModels, streamChat } from '../lib/inference'
 import { loadConversations, saveConversations, titleFrom } from '../lib/storage'
 import type { ChatStatus, Conversation, Message, ModelInfo } from '../lib/types'
 import { isResident, newId } from '../lib/types'
