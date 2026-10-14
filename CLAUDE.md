@@ -85,9 +85,17 @@ changing upstream, and Homebrew updates llama.cpp frequently.
 ## Desktop shell (`app/src-tauri/`)
 
 - `server.rs` duplicates `run.sh`'s flags. **Keep them in sync.**
-- It spawns `llama-server` in its own process group and stops the *group*
-  (SIGTERM, then SIGKILL after 5 s). Router mode runs each model as a child
-  process; killing only the router orphans a multi-GB model process.
+- It spawns `llama-server` under a small `/bin/sh` watchdog (`WATCHDOG` in
+  `server.rs`), in its own process group. Router mode runs each model as a child
+  process, so stopping only the router would orphan a multi-GB model process.
+  `RunEvent::Exit` only fires on a normal quit; the watchdog also cleans up after
+  Ctrl+C in `tauri dev`, dev rebuilds and crashes (it polls the app's pid).
+  Verified both ways with a model loaded: nothing left within ~2 s.
+- Send the router **one** SIGTERM. A second one makes it skip its cleanup
+  ("Received second interrupt"); the watchdog SIGKILLs the group only afterwards,
+  at most 5 s later. If that limit is ever hit, `llama-server.log` gets a
+  `watchdog: ... still running 5s after SIGTERM` line: the cue to retune it and
+  `stop()`'s 7 s (which must stay longer).
 - If :8080 already answers `/health`, it reuses that server and never stops it.
 - Finder-launched apps get a minimal PATH, so the binary is looked up in
   `/opt/homebrew/bin` and `/usr/local/bin` before `$PATH`.
