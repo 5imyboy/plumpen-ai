@@ -30,12 +30,12 @@ and a phone-to-Mac connection is a later enhancement.
 
 ### Desktop
  - [x] Tauri shell
- - [ ] app starts/stops llama-server (reuses one already running)
+ - [x] app starts/stops llama-server (reuses one already running)
 
 ### Mobile
- - [ ] spike: llama.cpp in-process on a real iPhone + Android phone (2B model)
+ - [ ] spike: llama.cpp in-process on a real phone (2B model). Passes on Mac; Android pending, no iPhone to test
  - [ ] on-device engine (Rust, `llama-cpp-2`) with streaming, stop, idle unload
- - [ ] streaming `<think>` splitter + tests
+ - [x] streaming `<think>` splitter + tests
  - [ ] model manager (download / delete, memory check)
  - [ ] Google Play
  - [ ] App Store

@@ -11,9 +11,13 @@
     "preview": "vite preview",
     "tauri": "tauri",
     "tauri:dev": "tauri dev",
-    "tauri:build": "tauri build"
+    "tauri:build": "tauri build",
+    "tauri:dev:engine": "VITE_BACKEND=llmEngine tauri dev --features engine",
+    "tauri:android": "tauri android dev --features engine",
+    "tauri:android:build": "tauri android build --features engine --target aarch64 --apk"
   },
   "dependencies": {
+    "@tauri-apps/api": "^2.12.3",
     "highlight.js": "^11.12.0",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",

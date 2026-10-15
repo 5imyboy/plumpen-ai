@@ -40,6 +40,18 @@ quit. If something already answers on :8080 (e.g. `./run.sh`), it reuses that an
 leaves it running. Server output goes to
 `~/Library/Logs/com.plumpen.chat/llama-server.log`.
 
+### Mobile (Tauri, on-device)
+
+The phone runs the model itself, with no Mac needed. llama.cpp is compiled into the
+app (`app/src-tauri/src/engine/`). Android needs the NDK and a phone with USB
+debugging on:
+
+```bash
+cd app
+npm run tauri:android        # build, install and run on the connected phone
+npm run tauri:dev:engine     # same engine, as a desktop window on the Mac
+```
+
 ## Layout
 
 ```

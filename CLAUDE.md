@@ -102,6 +102,42 @@ changing upstream, and Homebrew updates llama.cpp frequently.
 - `strictPort` is on: `tauri:dev` starts its own Vite on :5173 and fails if
   `npm run dev` is already running.
 
+## On-device engine (`app/src-tauri/src/engine/`)
+
+Phones cannot run llama-server (iOS forbids subprocesses), so mobile links
+llama.cpp in-process through the `llama-cpp-2` crate and the UI reaches it via
+Tauri commands (`src/lib/llmEngine.ts`). `inference.ts` picks the backend at build
+time.
+
+- Behind the `engine` cargo feature so desktop builds skip compiling llama.cpp.
+  Mobile builds **must** pass `--features engine`; `lib.rs` has a
+  `compile_error!` guard. The npm scripts already do.
+- **Different llama.cpp from desktop.** `llama-cpp-2` 0.1.159 vendors its own
+  copy; Homebrew's is separate. A behaviour verified on one is not verified on
+  the other.
+- **The chat template is hand-written** (`prompt.rs`). llama.cpp's C API only has
+  a heuristic template matcher that ignores `enable_thinking`. Thinking on =
+  prompt ends in `<think>\n`; off = `<think>\n\n</think>\n\n`, exactly as the
+  GGUF's own Jinja template does. Changing model family means re-checking
+  against that model's `tokenizer.chat_template`.
+- **`<think>` tags split across tokens**, and so do UTF-8 characters.
+  `think.rs` and `utf8.rs` hold partials back; their tests feed one character /
+  one byte at a time. Keep them green.
+- **The `invoke('chat')` promise can resolve before the last channel messages
+  arrive.** The engine always ends with a `done` event and `llmEngine.ts` waits for
+  it. Do not "simplify" that away.
+- Stop = the `cancel` command setting a flag checked between tokens. A cancel
+  that beats its chat to the engine is remembered (`early_cancel`).
+- Context is 4096 tokens (`N_CTX`), smaller than desktop's 8192 for phone
+  memory. Weights unload after 300 s idle, matching `--sleep-idle-seconds`.
+- `src-tauri/.cargo/config.toml` sets `GGML_CPU_ARM_ARCH=armv8.2-a+dotprod` for
+  Android. Without it Q4_K_M is several times slower; a phone lacking dotprod
+  would crash.
+- Test on the Mac first: `npm run tauri:dev:engine` runs the desktop app on the
+  in-process engine, reading models from
+  `~/Library/Application Support/com.plumpen.chat/models/`. Real-model tests:
+  `PLUMPEN_TEST_GGUF=<path> cargo test --features engine -- --ignored --test-threads=1`.
+
 ## Commands
 
 ```bash
@@ -112,6 +148,9 @@ cd app && npm run build  # typecheck + bundle
 cd app && npm run lint
 cd app && npm run tauri:dev    # desktop app (needs Rust)
 cd app && npm run tauri:build  # Plumpen.app
+cd app && npm run tauri:dev:engine   # desktop app on the on-device engine
+cd app && npm run tauri:android      # phone over USB (needs NDK + adb)
+cd app/src-tauri && cargo test --features engine   # think/utf8/prompt tests
 ```
 
 ## Testing without burning GPU
@@ -126,3 +165,4 @@ the things that genuinely need it: incremental painting and stop/slot-release.
 
 - Commit subjects short (~50 chars); put the reasoning in docs like this file,
   not in the commit body.
+- Make explanations simple, as if the user has only a basic understanding of the code and tools being used. If you need to use technical terms, define them in the same message.

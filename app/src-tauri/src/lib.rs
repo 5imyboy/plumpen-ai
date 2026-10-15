@@ -1,5 +1,12 @@
+#[cfg(feature = "engine")]
+mod engine;
 #[cfg(desktop)]
 mod server;
+
+// Phones have no llama-server to fall back on; an engine-less mobile build
+// would install fine and then fail on the first message.
+#[cfg(all(mobile, not(feature = "engine")))]
+compile_error!("mobile builds need the on-device engine: pass `--features engine`");
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
@@ -11,6 +18,16 @@ pub fn run() {
                     .build(),
             )?;
         }
+        #[cfg(feature = "engine")]
+        {
+            use tauri::Manager;
+            let dir = app.path().app_data_dir()?.join("models");
+            std::fs::create_dir_all(&dir)?;
+            log::info!("on-device models directory: {}", dir.display());
+            let engine = std::sync::Arc::new(engine::Engine::new(dir));
+            std::sync::Arc::clone(&engine).spawn_idle_unload();
+            app.manage(engine);
+        }
         #[cfg(desktop)]
         if let Err(e) = server::start(app.handle()) {
             // Not fatal: the UI shows its own "can't reach llama-server" state.
@@ -18,6 +35,13 @@ pub fn run() {
         }
         Ok(())
     });
+
+    #[cfg(feature = "engine")]
+    let builder = builder.invoke_handler(tauri::generate_handler![
+        engine::list_models,
+        engine::chat,
+        engine::cancel,
+    ]);
 
     #[cfg(desktop)]
     let builder = builder.manage(server::Server::default());

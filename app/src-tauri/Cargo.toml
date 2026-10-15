@@ -24,5 +24,14 @@ log = "0.4"
 tauri = { version = "2.12.1", features = [] }
 tauri-plugin-log = "2"
 
+# On-device inference (mobile). Optional so the desktop app, which talks HTTP to
+# llama-server, does not compile llama.cpp. Mobile builds must pass
+# `--features engine` (lib.rs refuses to compile without it).
+llama-cpp-2 = { version = "0.1.159", optional = true, default-features = false, features = ["android-static-stdcxx"] }
+
+[features]
+engine = ["dep:llama-cpp-2"]
+
 [target.'cfg(unix)'.dependencies]
 libc = "0.2"
+
