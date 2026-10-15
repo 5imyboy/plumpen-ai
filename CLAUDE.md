@@ -26,8 +26,8 @@ rewrite, and they cost nothing while they hold:
    breaks outside an HTTP origin.
 3. No SSR framework. A server-rendered app has no static bundle to wrap.
 4. No Node APIs (`fs`, `path`, `process`) in app code.
-5. All network access stays in `src/lib/llama.ts`, and the UI imports inference
-   only from `src/lib/inference.ts`. The on-device mobile engine (planned) plugs
+5. All network access stays in `src/lib/http.ts`, and the UI imports inference
+   only from `src/lib/inference.ts`. The on-device mobile engine plugs
    in behind that facade with the same signatures.
 
 Corollary for images: put them in `src/assets/` and `import` them, so Vite

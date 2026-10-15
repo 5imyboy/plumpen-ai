@@ -41,6 +41,15 @@ and a phone-to-Mac connection is a later enhancement.
  - [ ] App Store
  - [ ] Mobile Connection Option
 
+### Unify desktop and mobile on the engine
+ - [ ] desktop app uses the engine (`inference.ts` + `engine` feature on by default)
+ - [ ] remove `server.rs` and the watchdog
+ - [ ] keep `http.ts` for browser dev (`npm run dev` + `./run.sh`) and the Mobile Connection Option
+ - [ ] engine reuses earlier turns instead of re-reading the whole chat (`llama-server` does this today)
+
+Known limit: the chat template is Qwen3.5-only (`prompt.rs`), so other model
+families need their own.
+
 
 ## 3. Speedups and Optimizations
 

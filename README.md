@@ -62,7 +62,7 @@ app/src-tauri desktop shell (Tauri 2); owns llama-server's lifetime
 ```
 
 The UI imports inference only from `app/src/lib/inference.ts`, which today
-forwards to `llama.ts`, the only module that talks to the network.
+forwards to `http.ts`, the only module that talks to the network.
 
 ## On "OpenAI-compatible"
 
