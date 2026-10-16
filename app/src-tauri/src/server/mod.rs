@@ -18,30 +18,10 @@ use tauri::{AppHandle, Manager};
 
 const ADDR: &str = "127.0.0.1:8080";
 
-/// Exit gracefully on quit, crash, or any other kind of shutdown.
-///
-/// Script explanation:
-/// while the server and the server's parent (plumpen app) is alive, do nothing
-/// - if either is gone (^C, crash, etc), run shutdown()
-/// - if TERM is detected with trap (normal quit), also run shutdown()
-///
-/// shutdown():
-/// - sends router one SIGTERM (a second makes it skip its cleanup)
-/// - quits the server first, than all other processes
-/// - if the server takes too long to quit, log it, and force quit everything
-const WATCHDOG: &str = r#"
-"$@" &
-server=$!
-shutdown() {
-  kill -TERM "$server" 2>/dev/null
-  for _ in 1 2 3 4 5 6 7 8 9 10; do kill -0 "$server" 2>/dev/null || break; sleep 0.5; done
-  kill -0 "$server" 2>/dev/null && echo "watchdog: llama-server still running 5s after SIGTERM; killing" >&2
-  kill -KILL -- -$$
-}
-trap shutdown TERM
-while kill -0 "$PPID" 2>/dev/null && kill -0 "$server" 2>/dev/null; do sleep 1; done
-shutdown
-"#;
+/// Shell script that runs llama-server and shuts it down cleanly on quit, crash,
+/// or any other kind of exit. Explained in watchdog.sh; embedded at compile
+/// time, so the built app needs no separate file.
+const WATCHDOG: &str = include_str!("watchdog.sh");
 
 /// The server we spawned, if any. `None` when we reused one already running.
 #[derive(Default)]

@@ -84,9 +84,13 @@ changing upstream, and Homebrew updates llama.cpp frequently.
 
 ## Desktop shell (`app/src-tauri/`)
 
-- `server.rs` duplicates `run.sh`'s flags. **Keep them in sync.**
-- It spawns `llama-server` under a small `/bin/sh` watchdog (`WATCHDOG` in
-  `server.rs`), in its own process group. Router mode runs each model as a child
+- Desktop-only code lives in `src-tauri/src/server/`, next to `engine/`;
+  `lib.rs` and `main.rs` stay at the top because they are the crate's entry
+  points (`lib.rs` is the whole app on mobile).
+- `server/mod.rs` duplicates `run.sh`'s flags. **Keep them in sync.**
+- It spawns `llama-server` under a small `/bin/sh` watchdog
+  (`server/watchdog.sh`, embedded with `include_str!`), in its own process
+  group. Router mode runs each model as a child
   process, so stopping only the router would orphan a multi-GB model process.
   `RunEvent::Exit` only fires on a normal quit; the watchdog also cleans up after
   Ctrl+C in `tauri dev`, dev rebuilds and crashes (it polls the app's pid).

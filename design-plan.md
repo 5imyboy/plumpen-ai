@@ -48,7 +48,7 @@ and a phone-to-Mac connection is a later enhancement.
 
 ### Unify desktop and mobile on the engine
  - [ ] desktop app uses the engine (`inference.ts` + `engine` feature on by default)
- - [ ] remove `server.rs` and the watchdog
+ - [ ] remove `src-tauri/src/server/` (launcher + watchdog)
  - [ ] keep `http.ts` for browser dev (`npm run dev` + `./run.sh`) and the Mobile Connection Option
  - [ ] engine reuses earlier turns instead of re-reading the whole chat (`llama-server` does this today)
 
