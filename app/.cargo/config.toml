@@ -5,3 +5,9 @@
 # armv8.6 cores can go further with "armv8.6-a+dotprod+i8mm". A CPU without the
 # instructions crashes on the first token, so lower this before shipping wider.
 GGML_CPU_ARM_ARCH = "armv8.2-a+dotprod"
+
+# Android API level for llama.cpp, kept equal to minSdkVersion in tauri.conf.json.
+ANDROID_API_LEVEL = "28"
+# bindgen otherwise hands clang the bare "aarch64-linux-android" triple, which
+# NDK 30+ rejects ("Unversioned target triples are not supported").
+BINDGEN_EXTRA_CLANG_ARGS_aarch64_linux_android = "--target=aarch64-linux-android28"

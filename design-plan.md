@@ -33,10 +33,11 @@ and a phone-to-Mac connection is a later enhancement.
  - [x] app starts/stops llama-server (reuses one already running)
 
 ### Mobile
- - [ ] spike: llama.cpp in-process on a real phone (2B model). Passes on Mac; Android pending, no iPhone to test
- - [ ] on-device engine (Rust, `llama-cpp-2`) with streaming, stop, idle unload
+ - [x] spike: llama.cpp in-process on a real phone (2B model). Passes on Mac and Galaxy S24+; no iPhone to test
+ - [x] on-device engine (Rust, `llama-cpp-2`) with streaming, stop, idle unload
  - [x] streaming `<think>` splitter + tests
  - [ ] model manager (download / delete, memory check)
+ - [ ] runtime CPU selection (`llama-cpp-2` `dynamic-backends`) so new phones get i8mm/SVE2 and older ones don't crash; needed before a public release
  - [ ] Google Play
  - [ ] App Store
  - [ ] Mobile Connection Option
@@ -54,6 +55,8 @@ families need their own.
 ## 3. Speedups and Optimizations
 
 ### Functional
+- [ ] model held in memory twice on Android (~1.26 GB heap + ~1.24 GB mmap of the .gguf on the S24+); try `use_mmap=false`, measure before/after
+- [ ] GPU offload on Android (Adreno OpenCL backend); CPU-only today, phone gets warm on long replies
 - [ ] decide on optimal cache size
 - [ ] cache fill failure (stop session, compact, delete oldest tokens)
   - [ ] behavior depends on cache size

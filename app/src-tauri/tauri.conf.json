@@ -39,10 +39,8 @@
       "icons/icon.ico"
     ],
     "android": {
-      "debugApplicationIdSuffix": ".debug"
-    },
-    "resources": {
-      "../../models.ini": "models.ini"
+      "debugApplicationIdSuffix": ".debug",
+      "minSdkVersion": 28
     }
   }
 }

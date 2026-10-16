@@ -130,9 +130,24 @@ time.
   that beats its chat to the engine is remembered (`early_cancel`).
 - Context is 4096 tokens (`N_CTX`), smaller than desktop's 8192 for phone
   memory. Weights unload after 300 s idle, matching `--sleep-idle-seconds`.
-- `src-tauri/.cargo/config.toml` sets `GGML_CPU_ARM_ARCH=armv8.2-a+dotprod` for
-  Android. Without it Q4_K_M is several times slower; a phone lacking dotprod
-  would crash.
+- **Cargo config lives in `app/.cargo/config.toml`, not `src-tauri/.cargo/`.**
+  Cargo finds it from the directory it is *run from*, and the Tauri CLI runs
+  cargo from `app/`. In `src-tauri/` it was silently ignored by every Android
+  build. It sets:
+  - `GGML_CPU_ARM_ARCH=armv8.2-a+dotprod`. Without it Q4_K_M is several times
+    slower; a phone lacking dotprod would crash. Runtime CPU selection
+    (`dynamic-backends`) is planned before a public release.
+  - `ANDROID_API_LEVEL=28` and a versioned bindgen target. NDK 30 rejects the
+    bare `aarch64-linux-android` triple ("Unversioned target triples are not
+    supported"). Keep 28 equal to `minSdkVersion` in `tauri.conf.json` and
+    `gen/android/app/build.gradle.kts`.
+- `tauri android init` fills `gen/android/` with Tauri's logo as the launcher
+  icon. Re-run `npx tauri icon src/assets/MascotDefault.png` afterwards; it only
+  writes into `gen/android/` once that project exists.
+- Android dev builds are `com.plumpen.chat.debug`; models go in
+  `/data/user/0/com.plumpen.chat.debug/models/`. Until the Phase 4 download
+  screen: `adb push` to `/data/local/tmp/`, then `adb shell run-as
+  com.plumpen.chat.debug cp ...` into that folder.
 - Test on the Mac first: `npm run tauri:dev:engine` runs the desktop app on the
   in-process engine, reading models from
   `~/Library/Application Support/com.plumpen.chat/models/`. Real-model tests:
