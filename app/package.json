@@ -14,7 +14,8 @@
     "tauri:build": "tauri build",
     "tauri:dev:engine": "VITE_BACKEND=llmEngine tauri dev --features engine",
     "tauri:android": "tauri android dev --features engine",
-    "tauri:android:build": "tauri android build --features engine --target aarch64 --apk"
+    "tauri:android:build": "tauri android build --features engine --target aarch64 --apk",
+    "icons": "sh scripts/icons.sh"
   },
   "dependencies": {
     "@tauri-apps/api": "^2.12.3",

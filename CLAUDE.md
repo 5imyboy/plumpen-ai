@@ -141,9 +141,30 @@ time.
     bare `aarch64-linux-android` triple ("Unversioned target triples are not
     supported"). Keep 28 equal to `minSdkVersion` in `tauri.conf.json` and
     `gen/android/app/build.gradle.kts`.
-- `tauri android init` fills `gen/android/` with Tauri's logo as the launcher
-  icon. Re-run `npx tauri icon src/assets/MascotDefault.png` afterwards; it only
-  writes into `gen/android/` once that project exists.
+- **Icons:** `npm run icons` runs `scripts/icons.sh`, which regenerates every
+  icon from `MascotDefault.png` (never modified):
+  1. `sips` crops it to a 1333 px square centred on the bird
+     (`--cropOffset 358 277`), so the bird fills ~60% of the Android adaptive
+     icon instead of ~41%. Re-measure if the mascot art changes.
+     `android_fg_scale` does nothing in Tauri CLI 2.12; cropping is the knob.
+  2. `tauri icon src-tauri/app-icon.json`: `#ffd0d0` adaptive/iOS background
+     and the crop as the Android foreground. Legacy Android, desktop and iOS
+     icons use the uncropped mascot.
+
+  **No themed-icon (monochrome) layer, on purpose**, so launchers keep the
+  coloured icon when themed icons are on. Android draws that layer as a flat
+  silhouette in the theme colour (alpha only), so colours and detail never
+  show. A plain silhouette, a per-pixel strength map, and a `mipmap-night-*`
+  dark-mode variant were all tried and dropped. A transparent Android
+  background (`android_bg` with a transparent PNG) also works, but pink stays
+  the default; switchable icons are planned in design-plan.md. Note that
+  setting `android_bg` makes Tauri build the legacy icons from the cropped
+  foreground too.
+
+  The crop is git-ignored. `tauri icon` only writes into `gen/android/` once
+  that project exists, and `tauri android init` resets the launcher icon to
+  Tauri's logo, so run `npm run icons` after it. It also rewrites `icon.icns`
+  with byte-only changes; restore that file if the mascot didn't change.
 - Android dev builds are `com.plumpen.chat.debug`; models go in
   `/data/user/0/com.plumpen.chat.debug/models/`. Until the Phase 4 download
   screen: `adb push` to `/data/local/tmp/`, then `adb shell run-as

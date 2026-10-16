@@ -41,6 +41,10 @@ and a phone-to-Mac connection is a later enhancement.
  - [ ] Google Play
  - [ ] App Store
  - [ ] Mobile Connection Option
+ - [ ] alternate app icons: pink (default) or borderless, picked from the icon's long-press menu
+   - Android: two `<activity-alias>` launcher entries with different icons, one enabled at a time; a long-press shortcut flips them; `icons.sh` generates both sets
+   - catch: switching can drop the pinned home-screen icon (launchers see it as uninstall + install); iOS needs `setAlternateIconName` separately
+   - a transparent background was tested on the S24+: works, but pink stays the default for readability on any wallpaper
 
 ### Unify desktop and mobile on the engine
  - [ ] desktop app uses the engine (`inference.ts` + `engine` feature on by default)
