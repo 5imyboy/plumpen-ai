@@ -2,7 +2,7 @@
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
   "productName": "Plumpen",
   "version": "0.1.0",
-  "identifier": "com.plumpen.chat",
+  "identifier": "com.plumpen.ai",
   "build": {
     "frontendDist": "../dist",
     "devUrl": "http://localhost:5173",

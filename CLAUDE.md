@@ -169,13 +169,22 @@ time.
   that project exists, and `tauri android init` resets the launcher icon to
   Tauri's logo, so run `npm run icons` after it. It also rewrites `icon.icns`
   with byte-only changes; restore that file if the mascot didn't change.
-- Android dev builds are `com.plumpen.chat.debug`; models go in
-  `/data/user/0/com.plumpen.chat.debug/models/`. Until the Phase 4 download
+- **Release signing** (Play uploads): the upload key is `plumpen-upload.jks` at
+  the repo root, git-ignored, **never commit it**. Passwords live in
+  `~/.gradle/gradle.properties` (`PLUMPEN_UPLOAD_STORE_PASSWORD`, optional
+  `_KEY_PASSWORD`, `_KEY_ALIAS`, `_STORE_FILE`); see the top of
+  `gen/android/app/build.gradle.kts`. Release builds check this first because
+  AGP otherwise dies with a bare `NullPointerException`. Bundle:
+  `npx tauri android build --aab --features engine --target aarch64`. Bump
+  `version` in `tauri.conf.json` before every upload; Play rejects a reused
+  versionCode.
+- Android dev builds are `com.plumpen.ai.debug`; models go in
+  `/data/user/0/com.plumpen.ai.debug/models/`. Until the Phase 4 download
   screen: `adb push` to `/data/local/tmp/`, then `adb shell run-as
-  com.plumpen.chat.debug cp ...` into that folder.
+  com.plumpen.ai.debug cp ...` into that folder.
 - Test on the Mac first: `npm run tauri:dev:engine` runs the desktop app on the
   in-process engine, reading models from
-  `~/Library/Application Support/com.plumpen.chat/models/`. Real-model tests:
+  `~/Library/Application Support/com.plumpen.ai/models/`. Real-model tests:
   `PLUMPEN_TEST_GGUF=<path> cargo test --features engine -- --ignored --test-threads=1`.
 
 ## Commands

@@ -1,5 +1,8 @@
 .DS_Store
 
+# sensitive
+plumpen-upload.jks
+
 # node
 node_modules/
 dist/

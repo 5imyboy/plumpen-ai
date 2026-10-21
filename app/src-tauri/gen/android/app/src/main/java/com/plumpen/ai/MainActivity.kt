@@ -1,4 +1,4 @@
-package com.plumpen.chat
+package com.plumpen.ai
 
 import android.os.Bundle
 import androidx.activity.enableEdgeToEdge

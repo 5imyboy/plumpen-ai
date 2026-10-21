@@ -14,12 +14,54 @@ val tauriProperties = Properties().apply {
     }
 }
 
+// Release signing, for Google Play uploads. The upload key sits at the repo root
+// (git-ignored); its passwords come from ~/.gradle/gradle.properties so they are
+// never in the repo:
+//   PLUMPEN_UPLOAD_STORE_PASSWORD=...
+//   PLUMPEN_UPLOAD_KEY_PASSWORD=...   (optional; defaults to the store password)
+//   PLUMPEN_UPLOAD_KEY_ALIAS=...      (optional; defaults to "upload")
+//   PLUMPEN_UPLOAD_STORE_FILE=...     (optional; defaults to <repo>/plumpen-upload.jks)
+// If something is missing, release builds stop at the start with a message
+// saying what; debug builds don't sign with this and never check.
+fun signingProperty(name: String): String? = providers.gradleProperty(name).orNull
+
+// rootProject is gen/android; four levels up is the repo root.
+val uploadStoreFile = rootProject.file(
+    signingProperty("PLUMPEN_UPLOAD_STORE_FILE") ?: "../../../../plumpen-upload.jks"
+)
+val releaseSigningProblem: String? = when {
+    !uploadStoreFile.exists() ->
+        "Upload key not found at $uploadStoreFile. Put it there, or set " +
+            "PLUMPEN_UPLOAD_STORE_FILE in ~/.gradle/gradle.properties."
+    signingProperty("PLUMPEN_UPLOAD_STORE_PASSWORD") == null ->
+        "PLUMPEN_UPLOAD_STORE_PASSWORD is not set. Add it to ~/.gradle/gradle.properties " +
+            "(see the comment at the top of app/build.gradle.kts)."
+    else -> null
+}
+// Without this, AGP fails deep inside bundling with a bare NullPointerException.
+// Hooks every release task, including the Rust build, so it fails in seconds.
+tasks.configureEach {
+    if (name.contains("Release")) {
+        val problem = releaseSigningProblem // plain String: configuration-cache safe
+        doFirst { if (problem != null) throw GradleException("Release signing: $problem") }
+    }
+}
+
 android {
+    signingConfigs {
+        create("release") {
+            storeFile = uploadStoreFile
+            storePassword = signingProperty("PLUMPEN_UPLOAD_STORE_PASSWORD")
+            keyAlias = signingProperty("PLUMPEN_UPLOAD_KEY_ALIAS") ?: "upload"
+            keyPassword = signingProperty("PLUMPEN_UPLOAD_KEY_PASSWORD")
+                ?: signingProperty("PLUMPEN_UPLOAD_STORE_PASSWORD")
+        }
+    }
     compileSdk = 37
-    namespace = "com.plumpen.chat"
+    namespace = "com.plumpen.ai"
     defaultConfig {
         manifestPlaceholders["usesCleartextTraffic"] = "false"
-        applicationId = "com.plumpen.chat"
+        applicationId = "com.plumpen.ai"
         minSdk = 28
         targetSdk = 37
         versionCode = tauriProperties.getProperty("tauri.android.versionCode", "1").toInt()
@@ -40,6 +82,7 @@ android {
             }
         }
         getByName("release") {
+            signingConfig = signingConfigs.getByName("release")
             optimization {
                enable = true
             }

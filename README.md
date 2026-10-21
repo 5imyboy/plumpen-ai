@@ -38,7 +38,7 @@ npm run tauri:build      # src-tauri/target/release/bundle/macos/Plumpen.app
 The app starts `llama-server` itself and stops it, model processes included, on
 quit. If something already answers on :8080 (e.g. `./run.sh`), it reuses that and
 leaves it running. Server output goes to
-`~/Library/Logs/com.plumpen.chat/llama-server.log`.
+`~/Library/Logs/com.plumpen.ai/llama-server.log`.
 
 ### Mobile (Tauri, on-device)
 
