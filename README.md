@@ -31,7 +31,10 @@ network can open it.
 run.sh        starts llama-server (Homebrew build, unmodified)
 models.ini    model presets for llama-server's router
 app/          the UI -- a plain Vite + React SPA
+web/          plumpen.app website + privacy policy (Vite + React, Cloudflare Pages)
 ```
+
+The website is separate from the app: `cd web && npm install && npm run dev`.
 
 `app/src/lib/llama.ts` is the only module that talks to the network.
 
