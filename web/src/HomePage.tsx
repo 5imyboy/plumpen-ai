@@ -13,7 +13,7 @@ export default function HomePage() {
       <img className="mascot" src={mascot} alt="Plumpen, a round pink bird" />
       <h1>Plumpen</h1>
       <p className="tagline">
-        A simple and silly LLM wrapper, forked from{' '}
+        A simple and silly LLM wrapper, built on{' '}
         <a href="https://llama.app">llama.cpp</a>
       </p>
 
