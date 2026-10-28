@@ -3,7 +3,7 @@ import mascot from './assets/mascot.png'
 // Set `href` once a download exists; buttons without one show "Coming soon".
 const downloads: { label: string; href?: string }[] = [
   { label: 'Desktop (macOS)' },
-  { label: 'Google Play' },
+  { label: 'Google Play', href: 'https://play.google.com/store/apps/details?id=com.plumpen.ai'},
   { label: 'App Store' },
 ]
 
