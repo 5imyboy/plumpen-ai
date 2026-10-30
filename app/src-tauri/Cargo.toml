@@ -1,0 +1,40 @@
+[package]
+name = "plumpen"
+version = "0.1.0"
+description = "Local chat UI for llama.cpp"
+authors = ["5imyboy"]
+license = ""
+repository = ""
+edition = "2024"
+rust-version = "1.90"
+
+# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+
+[lib]
+name = "plumpen_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2.7.1", features = [] }
+
+[dependencies]
+serde_json = "1.0"
+serde = { version = "1.0", features = ["derive"] }
+log = "0.4"
+tauri = { version = "2.12.1", features = [] }
+tauri-plugin-log = "2"
+
+# On-device inference (mobile). Optional so the desktop app, which talks HTTP to
+# llama-server, does not compile llama.cpp. Mobile builds must pass
+# `--features engine` (lib.rs refuses to compile without it).
+llama-cpp-2 = { version = "0.1.159", optional = true, default-features = false, features = ["android-static-stdcxx"] }
+# Model downloads (engine only). rustls with bundled root certificates, so HTTPS
+# works the same on Android, iOS and macOS without the system's certificate store.
+ureq = { version = "3.5", optional = true, default-features = false, features = ["rustls"] }
+
+[features]
+engine = ["dep:llama-cpp-2", "dep:ureq"]
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+

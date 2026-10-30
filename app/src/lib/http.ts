@@ -1,5 +1,7 @@
+import { SAMPLING } from './sampling'
 import { DONE, SSEParser } from './sse'
-import type { Message, ModelInfo } from './types'
+import type { ModelInfo, StreamOptions } from './types'
+import { LlamaError } from './types'
 
 /**
  * Every network call Plumpen makes lives in this file.
@@ -14,16 +16,17 @@ import type { Message, ModelInfo } from './types'
 export const BASE_URL: string =
   import.meta.env.VITE_LLAMA_URL?.replace(/\/$/, '') ?? 'http://localhost:8080'
 
-export class LlamaError extends Error {}
+/** In the desktop app the server is ours to start; in the browser it is the user's. */
+const UNREACHABLE = import.meta.env.TAURI_ENV_PLATFORM
+  ? `Can't reach llama-server at ${BASE_URL}. Is llama.cpp installed? (brew install llama.cpp)`
+  : `Can't reach llama-server at ${BASE_URL}. Is it running? Start it with ./run.sh`
 
 async function getJSON<T>(path: string, signal?: AbortSignal): Promise<T> {
   let res: Response
   try {
     res = await fetch(`${BASE_URL}${path}`, { signal })
   } catch {
-    throw new LlamaError(
-      `Can't reach llama-server at ${BASE_URL}. Is it running? Start it with ./run.sh`,
-    )
+    throw new LlamaError(UNREACHABLE)
   }
   if (!res.ok) throw new LlamaError(`${path} returned ${res.status} ${res.statusText}`)
   return res.json() as Promise<T>
@@ -60,33 +63,6 @@ export async function getModels(signal?: AbortSignal): Promise<ModelInfo[]> {
   })
 }
 
-export interface StreamHandlers {
-  /** A piece of the visible reply. */
-  onContent(delta: string): void
-  /** A piece of the model's thinking. Reasoning models emit these before any content. */
-  onReasoning(delta: string): void
-  /** Fired once, when the first token of any kind arrives. */
-  onFirstToken?(): void
-}
-
-export interface StreamOptions extends StreamHandlers {
-  model: string
-  messages: Message[]
-  signal: AbortSignal
-  /** Reasoning models loop forever on small prompts; default off. */
-  thinking: boolean
-}
-
-/**
- * IMPORTANT: THESE ARE QUEN3.5-2B SPECIFIC VALUES
- * source: https://huggingface.co/Qwen/Qwen3.5-2B
- * Sent per request because the two modes want different values.
- */
-const SAMPLING = {
-  thinking: { temperature: 1.0, top_p: 0.95, top_k: 20, min_p: 0, presence_penalty: 1.5 },
-  direct: { temperature: 1.0, top_p: 1.0, top_k: 20, min_p: 0, presence_penalty: 2.0 },
-}
-
 interface ChunkDelta {
   content?: string | null
   reasoning_content?: string | null
@@ -114,9 +90,7 @@ export async function streamChat(opts: StreamOptions): Promise<void> {
     })
   } catch {
     if (signal.aborted) return
-    throw new LlamaError(
-      `Can't reach llama-server at ${BASE_URL}. Is it running? Start it with ./run.sh`,
-    )
+    throw new LlamaError(UNREACHABLE)
   }
 
   if (!res.ok) {

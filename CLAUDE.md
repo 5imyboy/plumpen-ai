@@ -7,7 +7,9 @@ how to run it.
 ## Architecture in one line
 
 `llama-server` (Homebrew, unmodified) serves HTTP on :8080; `app/` is a plain
-Vite + React SPA that talks to it. Two processes, no backend of our own.
+Vite + React SPA that talks to it. In the browser that is two processes; the
+Tauri desktop app (`app/src-tauri/`) spawns and stops `llama-server` itself, but
+the UI still talks plain HTTP to it.
 
 **llama.cpp is not forked.** Everything item 1 needs is already exposed over
 HTTP, so this is a pure client. A fork becomes necessary at item 2
@@ -24,8 +26,9 @@ rewrite, and they cost nothing while they hold:
    breaks outside an HTTP origin.
 3. No SSR framework. A server-rendered app has no static bundle to wrap.
 4. No Node APIs (`fs`, `path`, `process`) in app code.
-5. All network access stays in `src/lib/llama.ts` — the single file a shell port
-   would ever need to touch.
+5. All network access stays in `src/lib/http.ts`, and the UI imports inference
+   only from `src/lib/inference.ts`. The on-device mobile engine plugs
+   in behind that facade with the same signatures.
 
 Corollary for images: put them in `src/assets/` and `import` them, so Vite
 hashes and rewrites the URLs. Files in `public/` are referenced by absolute path
@@ -79,6 +82,126 @@ changing upstream, and Homebrew updates llama.cpp frequently.
 - `useChat.send` snapshots history into a local before `setState`, because
   reading it back from state would race the update.
 
+## Desktop shell (`app/src-tauri/`)
+
+- Desktop-only code lives in `src-tauri/src/server/`, next to `engine/`;
+  `lib.rs` and `main.rs` stay at the top because they are the crate's entry
+  points (`lib.rs` is the whole app on mobile).
+- `server/mod.rs` duplicates `run.sh`'s flags. **Keep them in sync.**
+- It spawns `llama-server` under a small `/bin/sh` watchdog
+  (`server/watchdog.sh`, embedded with `include_str!`), in its own process
+  group. Router mode runs each model as a child
+  process, so stopping only the router would orphan a multi-GB model process.
+  `RunEvent::Exit` only fires on a normal quit; the watchdog also cleans up after
+  Ctrl+C in `tauri dev`, dev rebuilds and crashes (it polls the app's pid).
+  Verified both ways with a model loaded: nothing left within ~2 s.
+- Send the router **one** SIGTERM. A second one makes it skip its cleanup
+  ("Received second interrupt"); the watchdog SIGKILLs the group only afterwards,
+  at most 5 s later. If that limit is ever hit, `llama-server.log` gets a
+  `watchdog: ... still running 5s after SIGTERM` line: the cue to retune it and
+  `stop()`'s 7 s (which must stay longer).
+- If :8080 already answers `/health`, it reuses that server and never stops it.
+- Finder-launched apps get a minimal PATH, so the binary is looked up in
+  `/opt/homebrew/bin` and `/usr/local/bin` before `$PATH`.
+- `strictPort` is on: `tauri:dev` starts its own Vite on :5173 and fails if
+  `npm run dev` is already running.
+
+## On-device engine (`app/src-tauri/src/engine/`)
+
+Phones cannot run llama-server (iOS forbids subprocesses), so mobile links
+llama.cpp in-process through the `llama-cpp-2` crate and the UI reaches it via
+Tauri commands (`src/lib/llmEngine.ts`). `inference.ts` picks the backend at build
+time.
+
+- Behind the `engine` cargo feature so desktop builds skip compiling llama.cpp.
+  Mobile builds **must** pass `--features engine`; `lib.rs` has a
+  `compile_error!` guard. The npm scripts already do.
+- **Different llama.cpp from desktop.** `llama-cpp-2` 0.1.159 vendors its own
+  copy; Homebrew's is separate. A behaviour verified on one is not verified on
+  the other.
+- **The chat template is hand-written** (`prompt.rs`). llama.cpp's C API only has
+  a heuristic template matcher that ignores `enable_thinking`. Thinking on =
+  prompt ends in `<think>\n`; off = `<think>\n\n</think>\n\n`, exactly as the
+  GGUF's own Jinja template does. Changing model family means re-checking
+  against that model's `tokenizer.chat_template`.
+- **`<think>` tags split across tokens**, and so do UTF-8 characters.
+  `think.rs` and `utf8.rs` hold partials back; their tests feed one character /
+  one byte at a time. Keep them green.
+- **The `invoke('chat')` promise can resolve before the last channel messages
+  arrive.** The engine always ends with a `done` event and `llmEngine.ts` waits for
+  it. Do not "simplify" that away.
+- Stop = the `cancel` command setting a flag checked between tokens. A cancel
+  that beats its chat to the engine is remembered (`early_cancel`).
+- Context is 4096 tokens (`N_CTX`), smaller than desktop's 8192 for phone
+  memory. Weights unload after 300 s idle, matching `--sleep-idle-seconds`.
+- **Cargo config lives in `app/.cargo/config.toml`, not `src-tauri/.cargo/`.**
+  Cargo finds it from the directory it is *run from*, and the Tauri CLI runs
+  cargo from `app/`. In `src-tauri/` it was silently ignored by every Android
+  build. It sets:
+  - `GGML_CPU_ARM_ARCH=armv8.2-a+dotprod`. Without it Q4_K_M is several times
+    slower; a phone lacking dotprod would crash. Runtime CPU selection
+    (`dynamic-backends`) is planned before a public release.
+  - `ANDROID_API_LEVEL=28` and a versioned bindgen target. NDK 30 rejects the
+    bare `aarch64-linux-android` triple ("Unversioned target triples are not
+    supported"). Keep 28 equal to `minSdkVersion` in `tauri.conf.json` and
+    `gen/android/app/build.gradle.kts`.
+- **Safe areas on Android are native, not CSS.** `MainActivity.kt` pads the web
+  view by the system bar, cutout and keyboard insets, and hard-codes `--bg` for
+  the gaps, so change both together if the background changes. iOS will need
+  `viewport-fit=cover` plus `env(safe-area-inset-*)`. `tauri android init` may
+  overwrite this, like the signing block.
+- **Icons:** `npm run icons` runs `scripts/icons.sh`, which regenerates every
+  icon from `MascotDefault.png` (never modified):
+  1. `sips` crops it to a 1333 px square centred on the bird
+     (`--cropOffset 358 277`), so the bird fills ~60% of the Android adaptive
+     icon instead of ~41%. Re-measure if the mascot art changes.
+     `android_fg_scale` does nothing in Tauri CLI 2.12; cropping is the knob.
+  2. `tauri icon src-tauri/app-icon.json`: `#ffd0d0` adaptive/iOS background
+     and the crop as the Android foreground. Legacy Android, desktop and iOS
+     icons use the uncropped mascot.
+
+  **No themed-icon (monochrome) layer, on purpose**, so launchers keep the
+  coloured icon when themed icons are on. Android draws that layer as a flat
+  silhouette in the theme colour (alpha only), so colours and detail never
+  show. A plain silhouette, a per-pixel strength map, and a `mipmap-night-*`
+  dark-mode variant were all tried and dropped. A transparent Android
+  background (`android_bg` with a transparent PNG) also works, but pink stays
+  the default; switchable icons are planned in design-plan.md. Note that
+  setting `android_bg` makes Tauri build the legacy icons from the cropped
+  foreground too.
+
+  The crop is git-ignored. `tauri icon` only writes into `gen/android/` once
+  that project exists, and `tauri android init` resets the launcher icon to
+  Tauri's logo, so run `npm run icons` after it. It also rewrites `icon.icns`
+  with byte-only changes; restore that file if the mascot didn't change.
+- **Release signing** (Play uploads): the upload key is `plumpen-upload.jks` at
+  the repo root, git-ignored, **never commit it**. Passwords live in
+  `~/.gradle/gradle.properties` (`PLUMPEN_UPLOAD_STORE_PASSWORD`, optional
+  `_KEY_PASSWORD`, `_KEY_ALIAS`, `_STORE_FILE`); see the top of
+  `gen/android/app/build.gradle.kts`. Release builds check this first because
+  AGP otherwise dies with a bare `NullPointerException`. Bundle:
+  `npx tauri android build --aab --features engine --target aarch64`. Bump
+  `version` in `tauri.conf.json` before every upload; Play rejects a reused
+  versionCode.
+- **Model downloads** (`engine/models.rs`, UI in `ModelManager.tsx` +
+  `useModelStore.ts`): a fixed `CATALOG` of HuggingFace files; the UI can only
+  ask for a catalog id, never a URL. A download writes `<id>.gguf.part` and
+  renames it only when every byte has arrived, so a half file never shows up as
+  a model; a leftover `.part` resumes via an HTTP Range request. HTTP is `ureq`
+  with bundled root certificates (rustls + webpki-roots), so it behaves the
+  same on Android, iOS and macOS. `timeout_per_read` keeps a dead connection
+  from hanging (and keeps Cancel responsive). The catalog's `min_ram_gb` values
+  assume today's ~2x memory use on Android; revisit after the item 3 fix.
+  Network test: `cargo test --features engine -- --ignored resume`.
+- Android dev builds are `com.plumpen.ai.debug`; models go in
+  `/data/user/0/com.plumpen.ai.debug/models/`. Besides the Models screen, a
+  model can be copied in over USB: `adb push` to `/data/local/tmp/`, then
+  `adb shell run-as com.plumpen.ai.debug cp ...` into that folder.
+- Test on the Mac first: `npm run tauri:dev:engine` runs the desktop app on the
+  in-process engine, reading models from
+  `~/Library/Application Support/com.plumpen.ai/models/`. Real-model tests:
+  `PLUMPEN_TEST_GGUF=<path> cargo test --features engine -- --ignored --test-threads=1`.
+
 ## Commands
 
 ```bash
@@ -87,6 +210,11 @@ cd app && npm run dev    # UI on :5173, also bound to the LAN
 cd app && npm test       # SSE parser unit tests (no model needed)
 cd app && npm run build  # typecheck + bundle
 cd app && npm run lint
+cd app && npm run tauri:dev    # desktop app (needs Rust)
+cd app && npm run tauri:build  # Plumpen.app
+cd app && npm run tauri:dev:engine   # desktop app on the on-device engine
+cd app && npm run tauri:android      # phone over USB (needs NDK + adb)
+cd app/src-tauri && cargo test --features engine   # think/utf8/prompt tests
 ```
 
 ## Testing without burning GPU
@@ -101,3 +229,4 @@ the things that genuinely need it: incremental painting and stop/slot-release.
 
 - Commit subjects short (~50 chars); put the reasoning in docs like this file,
   not in the commit body.
+- Make explanations simple, as if the user has only a basic understanding of the code and tools being used. If you need to use technical terms, define them in the same message.

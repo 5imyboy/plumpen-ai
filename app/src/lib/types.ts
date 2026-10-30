@@ -40,6 +40,60 @@ export interface ModelInfo {
 export const isResident = (m: ModelInfo): boolean =>
   m.status === 'loaded' || m.status === 'sleeping'
 
+/** Every inference backend throws this for failures worth showing the user. */
+export class LlamaError extends Error {}
+
+export interface StreamHandlers {
+  /** A piece of the visible reply. */
+  onContent(delta: string): void
+  /** A piece of the model's thinking. Reasoning models emit these before any content. */
+  onReasoning(delta: string): void
+  /** Fired once, when the first token of any kind arrives. */
+  onFirstToken?(): void
+}
+
+export interface StreamOptions extends StreamHandlers {
+  model: string
+  messages: Message[]
+  signal: AbortSignal
+  /** Reasoning models loop forever on small prompts; default off. */
+  thinking: boolean
+}
+
+/** One downloadable model, as the on-device engine reports it (engine/models.rs). */
+export interface CatalogModel {
+  id: string
+  name: string
+  note: string
+  sizeBytes: number
+  /** Phone RAM below which the model probably won't run. */
+  minRamGb: number
+  /** 'partial' is a stopped download that resumes where it left off. */
+  state: 'downloaded' | 'downloading' | 'partial' | 'available'
+  /** Bytes already on the device, for 'partial' and 'downloading'. */
+  downloadedBytes: number
+  /** null when the device's total RAM couldn't be read. */
+  fitsMemory: boolean | null
+}
+
+export interface Catalog {
+  totalRamBytes: number | null
+  freeDiskBytes: number | null
+  models: CatalogModel[]
+}
+
+/**
+ * Downloading and deleting models. Only the on-device engine has this; with
+ * llama-server, models come from models.ini instead.
+ */
+export interface ModelStore {
+  getCatalog(): Promise<Catalog>
+  /** Resolves when the download finishes or is cancelled; rejects on failure. */
+  downloadModel(id: string, onProgress: (doneBytes: number) => void): Promise<void>
+  cancelDownload(id: string): Promise<void>
+  deleteModel(id: string): Promise<void>
+}
+
 export type ChatStatus = 'idle' | 'connecting' | 'streaming' | 'error'
 
 export const newId = (): string =>

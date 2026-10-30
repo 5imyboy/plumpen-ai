@@ -1,0 +1,6 @@
+// for compatibility with rust-analyzer extension
+{
+  "rust-analyzer.linkedProjects": ["app/src-tauri/Cargo.toml"],
+  "rust-analyzer.check.command": "clippy",
+  "[rust]": { "editor.formatOnSave": true }
+}

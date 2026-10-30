@@ -1,0 +1,13 @@
+[env]
+# Android only (llama-cpp-sys-2 reads it for arm64-v8a builds). Without it ggml
+# targets plain armv8-a and skips the int8 dot-product kernels that make Q4_K_M
+# several times faster. dotprod is on every arm64 phone since ~2018; phones with
+# armv8.6 cores can go further with "armv8.6-a+dotprod+i8mm". A CPU without the
+# instructions crashes on the first token, so lower this before shipping wider.
+GGML_CPU_ARM_ARCH = "armv8.2-a+dotprod"
+
+# Android API level for llama.cpp, kept equal to minSdkVersion in tauri.conf.json.
+ANDROID_API_LEVEL = "28"
+# bindgen otherwise hands clang the bare "aarch64-linux-android" triple, which
+# NDK 30+ rejects ("Unversioned target triples are not supported").
+BINDGEN_EXTRA_CLANG_ARGS_aarch64_linux_android = "--target=aarch64-linux-android28"

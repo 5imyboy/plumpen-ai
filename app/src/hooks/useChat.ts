@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { LlamaError, getModels, streamChat } from '../lib/llama'
+import { LlamaError, getModels, streamChat } from '../lib/inference'
 import { loadConversations, saveConversations, titleFrom } from '../lib/storage'
 import type { ChatStatus, Conversation, Message, ModelInfo } from '../lib/types'
 import { isResident, newId } from '../lib/types'
@@ -43,7 +43,8 @@ export function useChat() {
         const usable = list.filter((m) => m.runnable)
         setModels(usable)
         setModel((current) => {
-          if (current) return current
+          // Keep current unless current was deleted
+          if (current && usable.some((m) => m.id === current)) return current
           return usable.find(isResident)?.id ?? usable[0]?.id ?? ''
         })
       })
@@ -211,5 +212,7 @@ export function useChat() {
     newChat,
     deleteChat,
     renameChat,
+    /** Re-read the model list now, e.g. after a download or delete. */
+    refreshModels,
   }
 }

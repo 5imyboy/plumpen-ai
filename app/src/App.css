@@ -622,6 +622,173 @@
   text-align: center;
 }
 
+/* ---------- models panel (on-device engine only) ---------- */
+
+.sheet-scrim {
+  position: fixed;
+  inset: 0;
+  background: rgba(43, 29, 29, 0.3);
+  z-index: 30;
+}
+
+.sheet {
+  position: fixed;
+  z-index: 31;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(560px, calc(100% - 32px));
+  max-height: calc(100% - 64px);
+  overflow-y: auto;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 16px 18px 18px;
+  box-shadow: 0 12px 40px rgba(43, 29, 29, 0.18);
+}
+
+.sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sheet-head h2 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 650;
+}
+
+.sheet-intro {
+  margin: 10px 0 4px;
+  font-size: 14px;
+  color: var(--text-dim);
+  line-height: 1.45;
+}
+
+.device-line {
+  margin: 8px 0 0;
+  font-size: 12.5px;
+  color: var(--text-dim);
+}
+
+.sheet-error {
+  margin: 12px 0 0;
+  cursor: pointer;
+}
+
+.model-rows {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.model-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg-input);
+}
+
+.model-row.in-use {
+  border-color: var(--accent);
+}
+
+.model-row.dim {
+  color: var(--text-dim);
+  font-size: 14px;
+}
+
+.model-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.model-name {
+  font-weight: 600;
+  font-size: 14.5px;
+}
+
+.model-size {
+  font-weight: 400;
+  font-size: 12.5px;
+  color: var(--text-dim);
+  margin-left: 4px;
+}
+
+.model-tag {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-radius: 5px;
+  padding: 1px 6px;
+  margin-left: 6px;
+}
+
+.model-note {
+  margin-top: 3px;
+  font-size: 13px;
+  color: var(--text-dim);
+  line-height: 1.4;
+}
+
+.model-warn {
+  margin-top: 5px;
+  font-size: 12.5px;
+  color: var(--danger-text);
+}
+
+.progress {
+  position: relative;
+  margin-top: 8px;
+  height: 20px;
+  border-radius: 6px;
+  background: var(--bg-sunken);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+
+.progress-bar {
+  height: 100%;
+  background: var(--accent-soft);
+  transition: width 0.25s ease;
+}
+
+.progress-text {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  padding-left: 8px;
+  font-size: 11.5px;
+  color: var(--text);
+}
+
+.model-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  flex: none;
+}
+
+.model-actions .btn {
+  justify-content: center;
+}
+
+.btn.danger {
+  background: var(--danger);
+  padding: 5px 10px;
+  font-size: 13px;
+}
+
 /* ---------- narrow screens (also the phone path for item 3) ---------- */
 
 @media (max-width: 720px) {
@@ -655,5 +822,16 @@
 
   .composer-hint {
     display: none;
+  }
+
+  /* The models panel takes the whole screen on a phone. */
+  .sheet {
+    inset: 0;
+    transform: none;
+    width: auto;
+    max-height: none;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
   }
 }

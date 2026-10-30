@@ -1,5 +1,8 @@
 .DS_Store
 
+# sensitive
+plumpen-upload.jks
+
 # node
 node_modules/
 dist/
@@ -11,3 +14,4 @@ dist/
 # logs
 *.log
 npm-debug.log*
+user-tools.md*

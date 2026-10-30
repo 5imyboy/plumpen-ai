@@ -25,6 +25,33 @@ npm run dev              # http://localhost:5173
 The dev server also binds the LAN address it prints, so a phone on the same
 network can open it.
 
+### Desktop app (Tauri)
+
+Needs Rust ([rustup](https://rustup.rs)) and Homebrew's `llama.cpp`.
+
+```bash
+cd app
+npm run tauri:dev        # app window with hot reload (starts its own Vite)
+npm run tauri:build      # src-tauri/target/release/bundle/macos/Plumpen.app
+```
+
+The app starts `llama-server` itself and stops it, model processes included, on
+quit. If something already answers on :8080 (e.g. `./run.sh`), it reuses that and
+leaves it running. Server output goes to
+`~/Library/Logs/com.plumpen.ai/llama-server.log`.
+
+### Mobile (Tauri, on-device)
+
+The phone runs the model itself, with no Mac needed. llama.cpp is compiled into the
+app (`app/src-tauri/src/engine/`). Android needs the NDK and a phone with USB
+debugging on:
+
+```bash
+cd app
+npm run tauri:android        # build, install and run on the connected phone
+npm run tauri:dev:engine     # same engine, as a desktop window on the Mac
+```
+
 ## Layout
 
 ```
@@ -37,6 +64,11 @@ web/          plumpen.app website + privacy policy (Vite + React, Cloudflare Pag
 The website is separate from the app: `cd web && npm install && npm run dev`.
 
 `app/src/lib/llama.ts` is the only module that talks to the network.
+app/src-tauri desktop shell (Tauri 2); owns llama-server's lifetime
+```
+
+The UI imports inference only from `app/src/lib/inference.ts`, which today
+forwards to `http.ts`, the only module that talks to the network.
 
 ## On "OpenAI-compatible"
 
