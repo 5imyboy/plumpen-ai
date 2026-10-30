@@ -145,6 +145,11 @@ time.
     bare `aarch64-linux-android` triple ("Unversioned target triples are not
     supported"). Keep 28 equal to `minSdkVersion` in `tauri.conf.json` and
     `gen/android/app/build.gradle.kts`.
+- **Safe areas on Android are native, not CSS.** `MainActivity.kt` pads the web
+  view by the system bar, cutout and keyboard insets, and hard-codes `--bg` for
+  the gaps, so change both together if the background changes. iOS will need
+  `viewport-fit=cover` plus `env(safe-area-inset-*)`. `tauri android init` may
+  overwrite this, like the signing block.
 - **Icons:** `npm run icons` runs `scripts/icons.sh`, which regenerates every
   icon from `MascotDefault.png` (never modified):
   1. `sips` crops it to a 1333 px square centred on the bird
