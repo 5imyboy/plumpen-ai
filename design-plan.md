@@ -36,7 +36,7 @@ and a phone-to-Mac connection is a later enhancement.
  - [x] spike: llama.cpp in-process on a real phone (2B model). Passes on Mac and Galaxy S24+; no iPhone to test
  - [x] on-device engine (Rust, `llama-cpp-2`) with streaming, stop, idle unload
  - [x] streaming `<think>` splitter + tests
- - [ ] model manager (download / delete, memory check)
+ - [ ] model manager (download / delete, memory check). Built and tested on the Mac; needs a phone test before ticking
  - [ ] runtime CPU selection (`llama-cpp-2` `dynamic-backends`) so new phones get i8mm/SVE2 and older ones don't crash; needed before a public release
  - [ ] Google Play
  - [ ] App Store
@@ -48,6 +48,7 @@ and a phone-to-Mac connection is a later enhancement.
 
 ### Unify desktop and mobile on the engine
  - [ ] desktop app uses the engine (`inference.ts` + `engine` feature on by default)
+ - [ ] have engine request downloads for new models when there is none
  - [ ] remove `src-tauri/src/server/` (launcher + watchdog)
  - [ ] keep `http.ts` for browser dev (`npm run dev` + `./run.sh`) and the Mobile Connection Option
  - [ ] engine reuses earlier turns instead of re-reading the whole chat (`llama-server` does this today)

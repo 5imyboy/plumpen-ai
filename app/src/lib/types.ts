@@ -60,6 +60,40 @@ export interface StreamOptions extends StreamHandlers {
   thinking: boolean
 }
 
+/** One downloadable model, as the on-device engine reports it (engine/models.rs). */
+export interface CatalogModel {
+  id: string
+  name: string
+  note: string
+  sizeBytes: number
+  /** Phone RAM below which the model probably won't run. */
+  minRamGb: number
+  /** 'partial' is a stopped download that resumes where it left off. */
+  state: 'downloaded' | 'downloading' | 'partial' | 'available'
+  /** Bytes already on the device, for 'partial' and 'downloading'. */
+  downloadedBytes: number
+  /** null when the device's total RAM couldn't be read. */
+  fitsMemory: boolean | null
+}
+
+export interface Catalog {
+  totalRamBytes: number | null
+  freeDiskBytes: number | null
+  models: CatalogModel[]
+}
+
+/**
+ * Downloading and deleting models. Only the on-device engine has this; with
+ * llama-server, models come from models.ini instead.
+ */
+export interface ModelStore {
+  getCatalog(): Promise<Catalog>
+  /** Resolves when the download finishes or is cancelled; rejects on failure. */
+  downloadModel(id: string, onProgress: (doneBytes: number) => void): Promise<void>
+  cancelDownload(id: string): Promise<void>
+  deleteModel(id: string): Promise<void>
+}
+
 export type ChatStatus = 'idle' | 'connecting' | 'streaming' | 'error'
 
 export const newId = (): string =>

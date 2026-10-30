@@ -178,10 +178,20 @@ time.
   `npx tauri android build --aab --features engine --target aarch64`. Bump
   `version` in `tauri.conf.json` before every upload; Play rejects a reused
   versionCode.
+- **Model downloads** (`engine/models.rs`, UI in `ModelManager.tsx` +
+  `useModelStore.ts`): a fixed `CATALOG` of HuggingFace files; the UI can only
+  ask for a catalog id, never a URL. A download writes `<id>.gguf.part` and
+  renames it only when every byte has arrived, so a half file never shows up as
+  a model; a leftover `.part` resumes via an HTTP Range request. HTTP is `ureq`
+  with bundled root certificates (rustls + webpki-roots), so it behaves the
+  same on Android, iOS and macOS. `timeout_per_read` keeps a dead connection
+  from hanging (and keeps Cancel responsive). The catalog's `min_ram_gb` values
+  assume today's ~2x memory use on Android; revisit after the item 3 fix.
+  Network test: `cargo test --features engine -- --ignored resume`.
 - Android dev builds are `com.plumpen.ai.debug`; models go in
-  `/data/user/0/com.plumpen.ai.debug/models/`. Until the Phase 4 download
-  screen: `adb push` to `/data/local/tmp/`, then `adb shell run-as
-  com.plumpen.ai.debug cp ...` into that folder.
+  `/data/user/0/com.plumpen.ai.debug/models/`. Besides the Models screen, a
+  model can be copied in over USB: `adb push` to `/data/local/tmp/`, then
+  `adb shell run-as com.plumpen.ai.debug cp ...` into that folder.
 - Test on the Mac first: `npm run tauri:dev:engine` runs the desktop app on the
   in-process engine, reading models from
   `~/Library/Application Support/com.plumpen.ai/models/`. Real-model tests:

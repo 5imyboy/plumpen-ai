@@ -41,6 +41,10 @@ pub fn run() {
         engine::list_models,
         engine::chat,
         engine::cancel,
+        engine::models::model_catalog,
+        engine::models::download_model,
+        engine::models::cancel_download,
+        engine::models::delete_model,
     ]);
 
     #[cfg(desktop)]

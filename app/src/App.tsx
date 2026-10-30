@@ -2,13 +2,30 @@ import { useState } from 'react'
 import './App.css'
 import { Composer } from './components/Composer'
 import { MessageList } from './components/MessageList'
+import { ModelManager } from './components/ModelManager'
 import { Sidebar } from './components/Sidebar'
 import { useChat } from './hooks/useChat'
+import { useModelStore } from './hooks/useModelStore'
 import { isResident } from './lib/types'
 
 export default function App() {
   const chat = useChat()
+  const models = useModelStore(chat.refreshModels)
   const [navOpen, setNavOpen] = useState(false)
+  const [modelsOpen, setModelsOpen] = useState(false)
+  const [firstRunDismissed, setFirstRunDismissed] = useState(false)
+
+  // First run: nothing to chat with until a model is downloaded,
+  // so the Models panel shows by itself until closed once.
+  const noneInstalled =
+    models.catalog !== null &&
+    !models.catalog.models.some((m) => m.state === 'downloaded') &&
+    chat.models.length === 0
+  const showModels = modelsOpen || (noneInstalled && !firstRunDismissed)
+  const closeModels = () => {
+    setModelsOpen(false)
+    setFirstRunDismissed(true)
+  }
 
   return (
     <div className="app">
@@ -48,6 +65,18 @@ export default function App() {
             ))}
           </select>
 
+          {models.available && (
+            <button
+              className="btn ghost"
+              onClick={() => {
+                models.refresh()
+                setModelsOpen(true)
+              }}
+            >
+              Models
+            </button>
+          )}
+
           <label
             className="think-toggle"
             title="Let the model think before answering"
@@ -79,6 +108,18 @@ export default function App() {
           disabled={chat.models.length === 0}
         />
       </main>
+
+      {showModels && (
+        <ModelManager
+          store={models}
+          currentModel={chat.model}
+          onUse={(id) => {
+            chat.setModel(id)
+            closeModels()
+          }}
+          onClose={closeModels}
+        />
+      )}
     </div>
   )
 }

@@ -1,6 +1,6 @@
 import { Channel, invoke } from '@tauri-apps/api/core'
 import { SAMPLING } from './sampling'
-import type { ModelInfo, StreamOptions } from './types'
+import type { Catalog, ModelInfo, ModelStore, StreamOptions } from './types'
 import { LlamaError, newId } from './types'
 
 /**
@@ -71,4 +71,36 @@ export async function streamChat(opts: StreamOptions): Promise<void> {
   } finally {
     signal.removeEventListener('abort', onAbort)
   }
+}
+
+/** Errors from Tauri commands arrive as plain strings. */
+const asError = (e: unknown) => new LlamaError(typeof e === 'string' ? e : String(e))
+
+/** Downloading and deleting models. Rust side: src-tauri/src/engine/models.rs. */
+export const modelStore: ModelStore = {
+  getCatalog: () => invoke<Catalog>('model_catalog'),
+
+  async downloadModel(id, onProgress) {
+    const channel = new Channel<{ doneBytes: number; totalBytes: number }>()
+    channel.onmessage = (p) => onProgress(p.doneBytes)
+    try {
+      await invoke('download_model', { id, onProgress: channel })
+    } catch (e) {
+      // cancelDownload() makes the engine stop with this; it is not a failure.
+      if (e === 'cancelled') return
+      throw asError(e)
+    }
+  },
+
+  async cancelDownload(id) {
+    await invoke('cancel_download', { id })
+  },
+
+  async deleteModel(id) {
+    try {
+      await invoke('delete_model', { id })
+    } catch (e) {
+      throw asError(e)
+    }
+  },
 }

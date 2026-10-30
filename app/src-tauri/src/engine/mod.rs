@@ -6,6 +6,7 @@
 //! and unloading after idle so the mascot sleeps. `src/lib/llmEngine.ts` is its
 //! only caller.
 
+pub mod models;
 mod prompt;
 mod think;
 mod utf8;
@@ -93,6 +94,8 @@ pub struct Engine {
     status: Mutex<Status>,
     /// One chat at a time, like llama-server with a single slot.
     busy: Mutex<()>,
+    /// Model downloads in progress (see models.rs).
+    downloads: models::Downloads,
 }
 
 impl Engine {
@@ -101,6 +104,7 @@ impl Engine {
             models_dir,
             status: Mutex::default(),
             busy: Mutex::default(),
+            downloads: Mutex::default(),
         }
     }
 

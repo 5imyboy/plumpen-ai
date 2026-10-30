@@ -28,9 +28,12 @@ tauri-plugin-log = "2"
 # llama-server, does not compile llama.cpp. Mobile builds must pass
 # `--features engine` (lib.rs refuses to compile without it).
 llama-cpp-2 = { version = "0.1.159", optional = true, default-features = false, features = ["android-static-stdcxx"] }
+# Model downloads (engine only). rustls with bundled root certificates, so HTTPS
+# works the same on Android, iOS and macOS without the system's certificate store.
+ureq = { version = "3.5", optional = true, default-features = false, features = ["rustls"] }
 
 [features]
-engine = ["dep:llama-cpp-2"]
+engine = ["dep:llama-cpp-2", "dep:ureq"]
 
 [target.'cfg(unix)'.dependencies]
 libc = "0.2"

@@ -1,5 +1,6 @@
 import * as http from './http'
 import * as llmEngine from './llmEngine'
+import type { ModelStore } from './types'
 
 /**
  * The one module the UI imports inference from.
@@ -20,5 +21,11 @@ const useEngine =
 const backend = useEngine ? llmEngine : http
 
 export const { getModels, health, streamChat } = backend
+
+/**
+ * Downloading and deleting models, or null when the backend has no such thing
+ * (llama-server takes its models from models.ini).
+ */
+export const modelStore: ModelStore | null = useEngine ? llmEngine.modelStore : null
 export { LlamaError } from './types'
-export type { StreamHandlers, StreamOptions } from './types'
+export type { Catalog, CatalogModel, StreamHandlers, StreamOptions } from './types'
