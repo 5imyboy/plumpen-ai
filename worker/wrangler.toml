@@ -1,0 +1,28 @@
+name = "plumpen-reports"
+main = "src/index.ts"
+compatibility_date = "2026-10-01"
+
+# partial tutorial for setting up cloudflare d1 is on:
+# https://developers.cloudflare.com/d1/get-started/
+
+# Only reachable at the address below, which is permanent: installed apps can't
+# be repointed, and a workers.dev name would tie them to this Cloudflare account.
+workers_dev = false
+routes = [{ pattern = "reports.plumpen.app", custom_domain = true }]
+
+[observability]
+enabled = false
+
+[[d1_databases]]
+binding = "DB"
+database_name = "plumpen-reports"
+database_id = "7582ae48-e738-4533-a93c-14ecbbcc103c"
+
+# One shared limit for all senders, per Cloudflare location.
+[[ratelimits]]
+name = "LIMITER"
+namespace_id = "1001"
+
+  [ratelimits.simple]
+  limit = 10
+  period = 60
