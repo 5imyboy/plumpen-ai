@@ -1,7 +1,7 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
   "productName": "Plumpen",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "identifier": "com.plumpen.ai",
   "build": {
     "frontendDist": "../dist",
