@@ -108,6 +108,7 @@ export function useChat() {
       const assistantMsg: Message = {
         id: newId(),
         role: 'assistant',
+        model,
         content: '',
         reasoning: '',
       }

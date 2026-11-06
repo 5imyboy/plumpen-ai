@@ -26,6 +26,8 @@ export const { getModels, health, streamChat } = backend
  * Downloading and deleting models, or null when the backend has no such thing
  * (llama-server takes its models from models.ini).
  */
+// Reports go to the same place whichever backend runs the model.
+export { sendReport } from './http'
 export const modelStore: ModelStore | null = useEngine ? llmEngine.modelStore : null
 export { LlamaError } from './types'
 export type { Catalog, CatalogModel, StreamHandlers, StreamOptions } from './types'

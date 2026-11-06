@@ -11,6 +11,8 @@ export interface Message {
   stopped?: boolean
   /** Set when the request failed; `content` then holds the error text. */
   error?: boolean
+  /** Which model wrote this reply. Missing on chats saved before it was recorded. */
+  model?: string
 }
 
 export interface Conversation {
@@ -39,6 +41,17 @@ export interface ModelInfo {
 /** Resident in memory, so the first token comes back quickly. */
 export const isResident = (m: ModelInfo): boolean =>
   m.status === 'loaded' || m.status === 'sleeping'
+
+/** A content report, as worker/src/index.ts expects it. */
+export interface Report {
+  category: string
+  description: string
+  /** null unless the user chose to include the reply. */
+  reply: string | null
+  model: string
+  appVersion: string
+  platform: string
+}
 
 /** Every inference backend throws this for failures worth showing the user. */
 export class LlamaError extends Error {}

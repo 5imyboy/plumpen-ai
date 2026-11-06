@@ -1,14 +1,15 @@
 import { SAMPLING } from './sampling'
 import { DONE, SSEParser } from './sse'
-import type { ModelInfo, StreamOptions } from './types'
+import type { ModelInfo, Report, StreamOptions } from './types'
 import { LlamaError } from './types'
 
 /**
  * Every network call Plumpen makes lives in this file.
  *
- * The target is a local llama-server. "OpenAI-compatible" here describes only
+ * The target is a local llama-server, plus `sendReport` at the bottom, the one
+ * call that goes online and only when the user sends a report. "OpenAI-compatible" here describes only
  * the wire format (paths, JSON field names, SSE framing) -- the server implements
- * that dialect itself on localhost. Nothing leaves the loopback interface.
+ * that dialect itself on localhost. Chats never leave the loopback interface.
  *
  * Because the dialect is standard, pointing BASE_URL at Ollama / vLLM / LM Studio
  * works without touching anything else.
@@ -151,4 +152,28 @@ async function describeFailure(res: Response): Promise<string> {
     /* not JSON */
   }
   return `llama-server returned ${res.status} ${res.statusText}`
+}
+
+/** worker/ in this repo. Override with VITE_REPORT_URL to test against `wrangler dev`. */
+const REPORT_URL: string =
+  import.meta.env.VITE_REPORT_URL?.replace(/\/$/, '') ?? 'https://reports.plumpen.app'
+
+export async function sendReport(report: Report): Promise<void> {
+  let res: Response
+  try {
+    res = await fetch(REPORT_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(report),
+    })
+  } catch {
+    throw new LlamaError("Couldn't send the report. Check your internet connection and try again.")
+  }
+  if (!res.ok) {
+    throw new LlamaError(
+      res.status === 429
+        ? 'Too many reports are being sent right now. Please try again in a minute.'
+        : "Couldn't send the report. Please try again later.",
+    )
+  }
 }

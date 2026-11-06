@@ -202,6 +202,24 @@ time.
   `~/Library/Application Support/com.plumpen.ai/models/`. Real-model tests:
   `PLUMPEN_TEST_GGUF=<path> cargo test --features engine -- --ignored --test-threads=1`.
 
+## Content reports (`worker/`)
+
+The Report link under each reply opens `ReportForm.tsx`, and `sendReport` in
+`http.ts` posts to a Cloudflare Worker at `reports.plumpen.app`, which saves to a
+D1 database. This is the only code in the app that sends anything about a chat
+online, and only when the user sends a report.
+
+- **No user id or IP address, on purpose.** A report is about what the model did.
+  The rate limit is one shared counter (10 a minute per Cloudflare location), not
+  per person. `web/src/PrivacyPage.tsx` promises exactly this, and lists every
+  field, so change it whenever `Report` changes.
+- **The address is permanent.** Installed apps can't be repointed, so keep
+  `reports.plumpen.app` alive if the Worker ever moves.
+- Field limits are duplicated in `worker/src/index.ts` and `src/lib/report.ts`.
+- Local test: in `worker/`, `npm run db:local` once, then `npm run dev` (:8787);
+  run the app with `VITE_REPORT_URL=http://localhost:8787`. The local limiter's
+  count survives a restart, so a burst test can 429 the next minute's tests.
+
 ## Commands
 
 ```bash

@@ -335,6 +335,89 @@
   font-style: italic;
 }
 
+.report-btn {
+  align-self: flex-start;
+  /* Small text, but a comfortable tap target on a phone. */
+  padding: 8px 12px 8px 0;
+  border: none;
+  background: none;
+  font: inherit;
+  font-size: 12px;
+  color: var(--text-dim);
+  cursor: pointer;
+}
+
+.report-btn:hover {
+  text-decoration: underline;
+}
+
+.report-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 12px;
+}
+
+.report-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.report-form select,
+.report-form textarea {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-input);
+  color: var(--text);
+  /* 16px stops phones zooming in when the field gets focus. */
+  font: inherit;
+  font-size: 16px;
+  font-weight: 400;
+}
+
+.report-form textarea {
+  resize: vertical;
+}
+
+.report-form .report-check {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  font-weight: 400;
+}
+
+.report-preview {
+  margin: 0;
+  padding: 8px 10px;
+  max-height: 140px;
+  overflow-y: auto;
+  border-left: 3px solid var(--border);
+  background: var(--bg-sunken);
+  font-size: 13px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.report-note {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+/* Sits inside the Details label, so undo the label's bold weight. */
+.report-form .report-count {
+  font-weight: 400;
+}
+
+.report-form .btn {
+  align-self: flex-end;
+}
+
 .error-box {
   border: 1px solid var(--danger);
   background: var(--danger-bg);

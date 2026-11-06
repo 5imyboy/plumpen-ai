@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import type { Message as Msg } from '../lib/types'
 import { Markdown } from './Markdown'
+import { ReportForm } from './ReportForm'
 
 export function Message({
   message,
@@ -40,7 +41,23 @@ export function Message({
           {message.stopped && <div className="stopped-note">Stopped</div>}
         </div>
       )}
+      {!streaming && !message.error && (message.content.trim() || hasReasoning) && (
+        <ReportButton message={message} />
+      )}
     </div>
+  )
+}
+
+function ReportButton({ message }: { message: Msg }) {
+  const [open, setOpen] = useState(false)
+
+  return (
+    <>
+      <button className="report-btn" onClick={() => setOpen(true)}>
+        Report
+      </button>
+      {open && <ReportForm message={message} onClose={() => setOpen(false)} />}
+    </>
   )
 }
 
