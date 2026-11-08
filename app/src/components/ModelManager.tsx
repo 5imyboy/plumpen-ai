@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useCloseOnBack } from '../hooks/useCloseOnBack'
 import type { ModelStoreState } from '../hooks/useModelStore'
 import type { CatalogModel } from '../lib/inference'
 
@@ -24,6 +25,7 @@ export function ModelManager({
   onUse: (id: string) => void
   onClose: () => void
 }) {
+  useCloseOnBack(onClose)
   const { catalog } = store
   const installed = catalog?.models.some((m) => m.state === 'downloaded') ?? false
 

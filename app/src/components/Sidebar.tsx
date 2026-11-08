@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useCloseOnBack } from '../hooks/useCloseOnBack'
 import type { Conversation } from '../lib/types'
 
 export function Sidebar({
@@ -20,6 +21,8 @@ export function Sidebar({
   open: boolean
   onClose: () => void
 }) {
+  // `open` is only ever set on narrow screens, where the sidebar is a drawer.
+  useCloseOnBack(onClose, open)
   const [editing, setEditing] = useState<string | null>(null)
   const [draft, setDraft] = useState('')
 

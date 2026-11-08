@@ -1,10 +1,12 @@
 import { useState } from 'react'
+import { useCloseOnBack } from '../hooks/useCloseOnBack'
 import { LlamaError, sendReport } from '../lib/inference'
 import { appInfo, buildReport, MAX_DESCRIPTION, REPORT_CATEGORIES, replyText } from '../lib/report'
 import type { Message } from '../lib/types'
 
 /** Tells the developer about a bad reply. */
 export function ReportForm({ message, onClose }: { message: Message; onClose: () => void }) {
+  useCloseOnBack(onClose)
   const [category, setCategory] = useState('')
   const [description, setDescription] = useState('')
   const [includeReply, setIncludeReply] = useState(false)

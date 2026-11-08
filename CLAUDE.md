@@ -150,6 +150,14 @@ time.
   the gaps, so change both together if the background changes. iOS will need
   `viewport-fit=cover` plus `env(safe-area-inset-*)`. `tauri android init` may
   overwrite this, like the signing block.
+- **Back closes the top panel, then asks twice before leaving** (`MainActivity.kt`).
+  It runs `window.plumpenBack()`, which closes the most recently opened panel
+  (`useCloseOnBack` in the Models panel, report form and sidebar drawer); only
+  if that returns false does it show the native "press back again" toast. A new
+  panel or popup should call `useCloseOnBack` too. Tauri's `AppPlugin` has its own
+  back callback; with no JS `onBackButtonPress` listener and no page history it
+  hands the press on to ours. Don't use `onBackButtonPress`: it would take over
+  back entirely, bypassing this.
 - **Icons:** `npm run icons` runs `scripts/icons.sh`, which regenerates every
   icon from `MascotDefault.png` (never modified):
   1. `sips` crops it to a 1333 px square centred on the bird
