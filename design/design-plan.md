@@ -36,14 +36,11 @@ and a phone-to-Mac connection is a later enhancement.
  - [x] spike: llama.cpp in-process on a real phone (2B model). Passes on Mac and Galaxy S24+; no iPhone to test
  - [x] on-device engine (Rust, `llama-cpp-2`) with streaming, stop, idle unload
  - [x] streaming `<think>` splitter + tests
- - [ ] runtime CPU selection (`llama-cpp-2` `dynamic-backends`) so new phones get i8mm/SVE2 and older ones don't crash; needed before a public release
+ - [x] double tap back button to exit app (Android)
  - [ ] Google Play
  - [ ] App Store
  - [ ] Mobile Connection Option
  - [ ] alternate app icons: pink (default) or borderless, picked from the icon's long-press menu
-   - Android: two `<activity-alias>` launcher entries with different icons, one enabled at a time; a long-press shortcut flips them; `icons.sh` generates both sets
-   - catch: switching can drop the pinned home-screen icon (launchers see it as uninstall + install); iOS needs `setAlternateIconName` separately
-   - a transparent background was tested on the S24+: works, but pink stays the default for readability on any wallpaper
 
 ### Unify desktop and mobile on the engine
  - [ ] desktop app uses the engine (`inference.ts` + `engine` feature on by default)
@@ -55,9 +52,11 @@ and a phone-to-Mac connection is a later enhancement.
 ### Universal Features
 - [x] model manager (download, delete models)
   - [ ] track model memory (and have custom mascots to match)
-- [ ] report inappropriate content
-  - [ ] send report info via a form, which sends to a cloudflare worker and a D1 cloudflare database
-  - [ ] test qwen with bad inputs, add prompt guardrails if needed.
+- [x] report inappropriate content
+  - [x] send report info via a form
+  - [ ] test qwen with bad inputs, add prompt guardrails if needed
+- [ ] feedback form
+
 
 Known limit: the chat template is Qwen3.5-only (`prompt.rs`), so other model
 families need their own.
