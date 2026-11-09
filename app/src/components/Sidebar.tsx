@@ -1,5 +1,6 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useCloseOnBack } from '../hooks/useCloseOnBack'
+import { useDrawerSwipe } from '../hooks/useDrawerSwipe'
 import type { Conversation } from '../lib/types'
 
 export function Sidebar({
@@ -10,6 +11,7 @@ export function Sidebar({
   onDelete,
   onRename,
   open,
+  onOpen,
   onClose,
 }: {
   conversations: Conversation[]
@@ -19,10 +21,14 @@ export function Sidebar({
   onDelete: (id: string) => void
   onRename: (id: string, title: string) => void
   open: boolean
+  onOpen: () => void
   onClose: () => void
 }) {
   // `open` is only ever set on narrow screens, where the sidebar is a drawer.
   useCloseOnBack(onClose, open)
+  const drawer = useRef<HTMLElement>(null)
+  const scrim = useRef<HTMLDivElement>(null)
+  useDrawerSwipe(open, (o) => (o ? onOpen() : onClose()), drawer, scrim)
   const [editing, setEditing] = useState<string | null>(null)
   const [draft, setDraft] = useState('')
 
@@ -33,8 +39,9 @@ export function Sidebar({
 
   return (
     <>
-      {open && <div className="scrim" onClick={onClose} />}
-      <aside className={`sidebar ${open ? 'open' : ''}`}>
+      {/* Always rendered (hidden by CSS) so it can fade in step with a swipe. */}
+      <div ref={scrim} className={`scrim ${open ? 'open' : ''}`} onClick={onClose} />
+      <aside ref={drawer} className={`sidebar ${open ? 'open' : ''}`}>
         <div className="sidebar-head">
           <span className="brand">Plumpen</span>
           <button className="btn ghost" onClick={onNew}>

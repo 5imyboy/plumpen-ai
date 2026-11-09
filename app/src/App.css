@@ -897,6 +897,14 @@
     inset: 0;
     background: rgba(43, 29, 29, 0.3);
     z-index: 10;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+  }
+
+  .scrim.open {
+    opacity: 1;
+    pointer-events: auto;
   }
 
   .model-select {

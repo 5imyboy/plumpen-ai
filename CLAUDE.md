@@ -158,6 +158,10 @@ time.
   back callback; with no JS `onBackButtonPress` listener and no page history it
   hands the press on to ours. Don't use `onBackButtonPress`: it would take over
   back entirely, bypassing this.
+- **Drawer swipe** (`useDrawerSwipe.ts`, `@use-gesture/react` bound to `window`):
+  never turn on `filterTaps`. It adds a click blocker to the whole window that
+  drops every mouse click, and any tap on something the hook ignores. Read a
+  flick from `swipe`, not `velocity`; velocity is 0 by the time the finger lifts.
 - **Icons:** `npm run icons` runs `scripts/icons.sh`, which regenerates every
   icon from `MascotDefault.png` (never modified):
   1. `sips` crops it to a 1333 px square centred on the bird

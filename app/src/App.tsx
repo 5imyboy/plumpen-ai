@@ -37,6 +37,7 @@ export default function App() {
         onDelete={chat.deleteChat}
         onRename={chat.renameChat}
         open={navOpen}
+        onOpen={() => setNavOpen(true)}
         onClose={() => setNavOpen(false)}
       />
 
